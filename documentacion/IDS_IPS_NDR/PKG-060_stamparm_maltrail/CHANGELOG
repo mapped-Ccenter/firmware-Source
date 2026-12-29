@@ -1,0 +1,1328 @@
+# Copyright (c) 2014-present Maltrail developers (https://github.com/stamparm/maltrail/)
+# See the file 'LICENSE' for copying permission
+
+#################################################################
+#                 Maltrail Changelog File                       #
+#################################################################
+
+[+] Added functionality
+[-] Deleted functionality
+[!] Bug fixing
+[=] Minor update or changed functionality
+
+#################################################################
+
+
+
+- Version 3.6 -> 3.7 (1 Dec 2026)
+
+[+] Sensor: an outbound hit says what came of it, appended to the trail as ' (fact)': a SYN to a
+    listed address 'connected', 'refused' or 'no answer'; a lookup of a listed name 'NXDOMAIN',
+    'SERVFAIL', 'sinkholed <address>', 'connected <address:port>' or 'resolved <address>, no
+    connection'. The dashboard shows it as a chip on the threat, and outcome:connected lists the
+    hits that reached their target first. Cost: +14 ns/packet on the reference capture.
+[=] Log format: an annotated trail contains a space, so it is written quoted
+    ("1.2.3.4 (no answer)"), as any field with a space always was. A log parser that splits event
+    lines on spaces must honour the quotes; the bundled tools and the server do.
+[=] Malware goes out: a malware-listed URL, Host, SNI, JA3/JA4 or address seen in a request or
+    ClientHello an outsider sends to our server, or in our UDP answer to a host that asked first,
+    is not reported. Over a month of a home network every such hit was a scanner probing for the
+    indicator, logged as high severity; the listing exists to catch malware inside the network
+    calling out. Heuristics still report it, and a DNS answer pointing at a sinkhole still does.
+[+] Sensor: a flagged HTTP request carries the server's status code ("... (HTTP 404)"), skipping
+    1xx interim answers and pairing pipelined requests; the dashboard shows a chip and filters on
+    http:404.
+[+] Sensor: a beaconing trail names what the client resolved or sent as SNI ('ip:port (name)').
+[!] Sensor: with more than one capture worker, a request and its answer usually land on different
+    workers (packets are spread by source address), so HTTP status, beacon names, UDP reply
+    detection, DNS exhaustion and NXDOMAIN counting matched about 1 in N. That state is now
+    shared by all workers.
+[!] URL trails ending in '/' never matched: the request side strips a trailing '/', the trail
+    kept it, so 62,653 rows of the published set (x.ru/kek/, 1.2.3.4:8888/supershell/login/)
+    could never fire. The store is rebuilt on first start.
+[!] Behind a CDN, /fail2ban and /blacklist published the CDN edge's address, which bans every
+    visitor behind it; they now publish the forwarded client, and every HTTP request event names it.
+[!] A masked custom trail name containing doubled quotes leaked all but its last word to
+    restricted users.
+[!] DISABLED_TRAILS_INFO_REGEX matching the empty string disabled every trail, and an invalid one
+    broke every trail update; both are refused at startup, as are a bad REMOTE_SEVERITY_REGEX and
+    PROCESS_COUNT.
+[!] data/ua.txt: 'Agent/1.0' matched Windows Update's 'Agent/1308...' (45 events, 3 hosts). The
+    data gate now checks every pattern against ordinary client User-Agents.
+[!] Server: /geo placed an annotated (quoted) trail nowhere.
+[=] Server: /seen builds one answer at a time and answers a repeat from cache (2.7 s -> 0.11 s on
+    30 days of 150k lines).
+[=] Sensor: meta.sqlite appends each flush to a delta table instead of rewriting the pages a row
+    sits on: ~1.4 GB/day -> ~60 MB/day written on a home network, ~110 GB/day at the row cap.
+    Older stores are upgraded in place and stay readable by an older sensor or server.
+[=] Sensor: the background trail update no longer floods a running sensor's console (~45 lines ->
+    6); the reload says "[^] running... (N trails, reloaded)".
+[+] Dashboard: an event console (backquote or the console button), the day's raw log as it
+    arrives, like --console, with an adjustable tail and a plain substring filter that runs after
+    the session's scope and masking.
+[+] Dashboard: 'denoise' hides low-severity, list-only hits on inbound addresses, 'novel' shows only
+    threats no earlier day logged; both are switches, and the count line says how many each hides.
+[+] Dashboard: shift/ctrl+click combines severities.
+[=] Dashboard: the service port sits on the server's address, a request and a reply have their own
+    glyph, and the decision is a rule table whose tooltip names the rule that decided.
+[=] Dashboard: reverse DNS in the IP tooltip, readable provider tags, a trail in the drawer shown as
+    what it names.
+[=] Dashboard: new logo and SVG icons, search across the header like Kibana's filter bar, and a
+    sweep of alignment and label fixes checked in Firefox.
+[!] install.sh: every re-run (the documented upgrade) died on git's "dubious ownership"; the
+    installed sensor lost its capabilities to a later chown; 'maltrail-sensor -T' checked the
+    tree's maltrail.conf instead of /etc/maltrail.conf; a sensor-only install generated an admin
+    password nobody was shown.
+[!] check_trails: DNS service record names (_dmarc., _acme-challenge., SRV names) are refused as
+    trails (#19660), and a mistyped prefix (ja3=, cert=) says so (#19658).
+[!] core/assemble.py: an unwritable --out, --domains-out or --provenance is a one-line error, not
+    a traceback (#19671).
+[-] The sblam (410 Gone for every path) and blackbook (deprecated upstream) feeds.
+
+
+
+- Version 3.5 -> 3.6 (13 Nov 2026)
+
+[+] A sensor without LOG_SERVER (sensor and server on one host) sent no heartbeats, so a dead
+    local sensor looked exactly like a quiet network. It now writes the heartbeat to
+    LOG_DIR/<sensor>.heartbeat, which the server reads with the file's mtime as last seen, so the
+    silence and capture-drop alerts cover the single-host install too.
+[!] Login: /login/params answered legacy: true only for accounts with an old sha256 USERS entry,
+    which told anyone which of those usernames existed. The server now derives the salted
+    verifier from that digest itself (it is the PBKDF2 input), so such an account gets the same
+    parameters as a missing one and the browser always sends the proof; the old digest no longer
+    crosses the wire. Scripts sending the digest still log in.
+[!] install.sh on macOS: Homebrew no longer builds bottles for Intel Macs, so 'brew install git
+    python3 libpcap' compiled git, Python and OpenSSL from source (45-54 min) and upgraded the
+    operator's installed packages on the way. libpcap is part of macOS; brew is now asked only
+    for git or python3 when they do not work, and never upgrades.
+[+] The heartbeat carries the capture's received and dropped packet counts. /sensors and the
+    Sensors view show the dropped share, and the server alerts once when a sensor drops more than
+    1% of its packets within an hour (SENSOR_DROP_ALERT, SENSOR_DROP_WINDOW), and once when that
+    stops. Before, kernel drops never left the sensor host.
+[!] install.sh: re-running it (the upgrade path) left the old server and sensor running until a
+    reboot, because 'systemctl enable --now' does nothing for an active unit. Units are restarted.
+[!] Sensor: header names in another case ('host:', 'HOST:', 'user-agent:') skipped Host, URL and
+    User-Agent trails; an AAAA-only lookup of a listed domain was never checked; DNS over TCP/53
+    was not parsed. Each now detects (crafted pcaps 0 -> 1 event; clean and PTR controls 0). A
+    same-name A+AAAA pair within a second is still one event. DNS query path +8 ns.
+[+] Alerts: dropped alerts are counted in the log, /sensors shows webhook delivery status, and
+    LOG_DIR/alerts.json keeps the tail position and queue, so a restart neither loses pending
+    alerts nor skips events written while the server was down (up to 1,000). Senders whose clock
+    is outside LOG_SERVER_SKEW are counted and shown; their events, dated -2 d or 1979, used to
+    land in other days' logs and never alert.
+[!] Login: an entry in the old sha256 form accepted a nonce the server never issued, so a
+    captured login replayed after a restart. --doctor and the server's startup now say plainly
+    that an empty USERS serves the event log unauthenticated (an error when not on loopback).
+[!] Remote logging: the sensor's UDP socket was unconnected, so a stopped server was invisible
+    (a 0.35 s server restart lost 136 events, and written=5 was reported with 0 of 5 arrived).
+    Refusals now count as remote errors with one error.log line per outage and one on resume, and
+    the heartbeat reports events sent, so /sensors shows what was lost on the way.
+[+] Sensor: ERSPAN type I and type III (with the optional platform sub-header), MPLS label stacks
+    up to 8 deep, and Ethernet over MPLS with or without a control word are decapsulated.
+[!] CAPTURE_FILTER passed TLS only on 443 and HTTP only on six ports, so a hello on 8443/993 or a
+    request on any other port never reached the sensor (2,103 trails carry host:port/path), and
+    DNS over TCP and MPLS frames were dropped. TLS is matched by its record header and HTTP by
+    method on any port; on a home network the packets passed went slightly DOWN, as the old 443
+    clause leaked bulk segments.
+[=] Windows: built with Rust 1.100, the sensor bound WaitOnAddress to vertdll.dll (through pcap's
+    windows-sys 0.36) and did not load under Wine; the system synchronization library is linked
+    first, as with earlier toolchains.
+[+] A sensor that stops sending heartbeats for 15 minutes (SENSOR_STALE_AFTER) is alerted on once,
+    and once when it reports again; with or without a webhook it goes to error.log. The sensor
+    table is kept in LOG_DIR/sensors.json, so a restart still knows who should be reporting.
+[!] Server: a failed event log write was swallowed, and the old handle was closed before the new
+    one opened, so the receiver logged nothing until midnight (1,101 events lost after one
+    transient chmod, error.log empty). Failures are reported, counted in /sensors and recovered
+    from; a day log renamed away by logrotate is reopened.
+[!] Trail update: with the static source failing and a 90-day-old cache, the updater exited 0 and
+    -T and --doctor reported the trails as 0.0 days old, because every rebuild touched
+    trails.csv. Age is now the content's age, a failed refresh exits 1, and a payload that is not
+    trail CSV (an "Access denied" page served with 200) or shrinks below TRAIL_RELOAD_MIN_RATIO
+    is refused instead of replacing the static trails.
+[!] Sensor: a SYN carrying ECN flags (ECE+CWR) skipped IP and IP:port trails and the scan and
+    beacon state (83 of 10,769 SYNs in an hour on a home network). The shipped CAPTURE_FILTER also
+    dropped what the parser can unwrap: GRE, ERSPAN, IP-in-IP, 6in4, PPPoE, VLAN/QinQ and IPv6
+    extension headers now pass.
+[!] ALERT_FORMAT: the shipped value contained '#%(threat)s', and the configuration reader cut it at
+    the '#', so every webhook body was invalid JSON. It reads 'threat %(threat)s' now.
+[!] install.sh on Arch: a box behind its package lists failed to install git ('openssl-3 ...
+    exists in filesystem') and the installer died later with "'git' is still missing". It now
+    stops at once and says to run 'pacman -Syu' first.
+[-] The bitcoinnodes feed: its upstream has been frozen since 1 Jan 2026, and a reachable Bitcoin
+    node is not bad reputation (#19659).
+[!] Dashboard: a throttled or condensed line holds several events, but counted as one: a replayed
+    day showed 286 events where the truth was 7,126 (now 7,064, 145 of 147 threats exact). /counts
+    uses the same rule.
+[!] Dashboard: a scanner's test strings in the User-Agent and its "Nikto (*)" summary were separate
+    threats; one scanning tool is now one threat.
+[=] Alerts: one message per threat per day (ALERT_THROTTLE 86400), keyed on the dashboard's threat
+    id, which %(threat)s now carries. Over 7 days of a home network: high 10 -> 4, medium 656 ->
+    90, low 8,982 -> 1,099.
+[!] Sensor: a CNAME listed like its query (checkip.amazonaws.com -> ...a2z.com) showed as two
+    threats per lookup; it is reported once under the queried name.
+[!] Dashboard: clicking a saved view applied nothing, and trails named like __proto__ or
+    constructor returned Object prototype members from the caches.
+[=] Dashboard: a copy Chrome renders invisibly ahead of a predicted visit (Settings > Performance >
+    Preload pages) used to fetch the whole day's /events, a full file scan on the server, for a page
+    that might never be shown. The day is loaded once the page is actually shown.
+[+] Dashboard: a day is parsed and aggregated in a Web Worker (js/worker.js, the same engine the
+    page runs in js/engine.js) and the page applies its deltas, so the table stays usable while
+    a day loads. A million-event day blocked the page for 4.6 s in 58 tasks; it blocks for 1.5 s
+    in 15 now, and a 200k-event day for 0.3 s instead of 1.1 s. The day then holds two copies
+    (worker and page): 350 MB instead of 240 MB for a 60k-event day, and the biggest day
+    completes 15-30% later. No worker (or one that fails to load or crashes) means the in-thread
+    path, as before; localStorage.mt_worker = "0" forces it.
+[!] Server: /live started at the end of the day's file even when that end was inside a line the
+    sensor was still writing, so the rest of that line reached the dashboard as a fragment it
+    could not parse: one event lost on every stream opened mid-append. It starts at the line's
+    first byte now.
+[!] Server: the listen backlog was 5, so 16 simultaneous requests made the slowest wait 1 s on a
+    SYN retransmit and 32 wait 2 s (two dashboards refreshing together were enough); 150 idle
+    sockets held every handler and got every real request a 503 for the whole REQUEST_TIMEOUT,
+    before any login. Backlog 128, MAX_CONNECTIONS_PER_IP (default 32), and an idle connection
+    is dropped after 10 s.
+[!] Dashboard: stepping to another day reported all of that day's threats as new (44,717 after
+    one click, accumulating with every day visited); the count is per viewed day now. Live
+    updates are on unless switched off, and the switch is remembered.
+[=] Server: text event lines are split by csv's C reader (same quoting as safe_value()); a cold
+    /fail2ban of a 1M-event day went from 9.7 s to 6.7 s.
+[=] Server: static files are compressed once per modification and the trail set once per
+    validator and entitlement: a /trails poll of a 95 MB set cost 2.1 s of CPU and ~110 MB of
+    memory every time, now once; 100 requests for main.js went from 1.3 s to 0.1 s of CPU.
+[!] Dashboard: at phone width the wrapped header was painted over the first two cards; it grows
+    and scrolls away now, and a threat card lost the rows that earn nothing on a phone.
+[=] Dashboard: progressive repaints during a day load are paced by their own measured cost; a
+    1M-event day on a 4x-throttled CPU loads in 22 s instead of 32 s, unchanged at full speed.
+[=] Server: a restricted analyst's CIDR was expanded into a regex of up to 65,536 alternatives
+    and run over every line of every scoped read. The CIDR stays a CIDR, each megabyte is sieved
+    for the scope's fixed octets before any line is decoded, and the destination gets the same
+    fast accept as the source: on a 1M-event day a /24 analyst's /events went from 3.0 s to
+    0.4 s and /counts over a month from 7.6 s to 0.8 s.
+[!] First run on live traffic (3 hours, home network) logged 1,406 events, 1,303 of them false
+    positives. Replayed through the fixed sensor: 103. UDP scanning (501): BitTorrent tracker
+    REPLIES were counted as the client scanning - a datagram answering one we saw sent no longer
+    counts. Periodic beaconing (56 -> 5): visitors connecting IN to a local server, and a torrent
+    client retrying its swarm peers, are no longer beacons. Long domain (50 -> 0): Amazon device
+    telemetry (a2z.com, aws.dev), googleapis.com and HBO Max's CDN (max.com). Every static hit,
+    the scanner user agent, web scanning and the RCE attempt are unchanged.
+[!] A poller hitting the same trail was never summarized by the event throttle: once a minute,
+    748 events in 3 hours; every five minutes, 24 an hour all night. A key that recurs within an
+    hour of its last event now goes into a summary, the window doubling up to an hour.
+[!] One network blip at update time dropped sslbl (certificates, JA3) and Tor exit trails for a
+    whole day; an empty or failing feed is now retried in place (after 10 s, then 30 s).
+[!] Stopping the sensor left its trail updater running, and the next sensor started a second one
+    on the same trails.csv; the updater now dies with the sensor and removes its temp files.
+[-] The long domain heuristic (a first label over 24 characters). On live traffic every event but
+    one was a CDN or device-telemetry hash (a2z.com, aws.dev, max.com, googleapis.com), and each
+    fix was one more exempt zone. Tunneling is left to dns_tunneling, which needs volume and a
+    session; 'long_domain' is still accepted in DISABLED_HEURISTICS.
+[!] One Nikto run from a LAN host logged 6,502 lines in 15 minutes: a scanner requests a new URL
+    every time and Nikto puts its test id in the User-Agent, so no two events shared a throttle
+    key. Web heuristics now throttle per host and detection (host(*)) and per scanner
+    (Nikto (*)), as the dashboard already groups them: the same pcap, 82 lines, every detection
+    still reported.
+[!] Beaconing and ICMP tunneling no longer judge traffic to private addresses: a C2 server or a
+    tunnel's far end is not on the LAN. Live, that was 7 of 10 beaconing events (a Chromecast,
+    the router's UPnP) and every ICMP tunneling event (a Mac pinging its router).
+[-] The abuse.ch JA3 feed: last updated 2021-08-03, 97 fingerprints of TLS libraries first seen in
+    2017-2020. Live, 41 events in 40 hours, none real: 'tofsee' was inbound scanners, 'coinminer'
+    an Apple device fetching mediaservices.cdn-apple.com. The certificate feed stays.
+[=] User-Agent reports the machine (aarch64, x86_64) instead of the pointer width ("x64").
+[!] The daily trail update took over 70 minutes on a Pi Zero: every host
+    under 768 MB of available memory merged the 1.9M trails in SQLite, one
+    SQL statement per dict operation. A Pi Zero (226 MB available next to a
+    running sensor) now builds in one dict, and the whole update, feeds
+    included, takes 16 minutes. The build itself is 30% faster everywhere
+    (11.0 s -> 7.7 s for 1.9M trails on a desktop).
+[=] A host without the memory for one dict builds the trail set streamed:
+    1,762,779 of 1,763,354 rows are new to the merge, so a 4 MB bit filter
+    finds the few trails seen more than once, only those are held, and the
+    rest go straight to trails.csv. Byte for byte the same file; 52 MB peak
+    and 27 minutes on a Pi Zero squeezed to 51 MB free, where SQLite took
+    over an hour. The SQLite store (core/disktrails.py) is removed.
+[!] JA3/JA4 trails never matched QUIC (HTTP/3): only the SNI of a QUIC
+    ClientHello was read. Replayed over 974 sandbox captures against every
+    fingerprint tshark computes there, QUIC went from 0 of 16 matched
+    (source, fingerprint) pairs to 16 of 16, for JA3 and JA4 alike.
+[!] JA4 was wrong for every ClientHello without signature algorithms
+    (TLS 1.0/1.1 clients): its last part hashed "<extensions>_", where the
+    spec and Wireshark hash "<extensions>". Fixed in the sensor and in
+    core/tls_intel.py; such a published JA4 can match now.
+[+] Static trail files carry TLS fingerprints typed, one per line:
+    ja3:<md5>, ja4:<ja4>, cert:<sha1 or sha256>. The assembler publishes the
+    bare value; check_trails.py fails a value that does not fit its type,
+    warns on an untyped one, and no longer rejects JA4 as "not a valid DNS
+    name". Certificate trails may be SHA-256 as well as SHA-1.
+[+] The sensor keeps the trail tables it builds next to TRAILS_FILE
+    (<TRAILS_FILE>.store) and maps them on the next start, -T or reload
+    instead of parsing the CSV. With 1.9M trails on one core, -T takes 0.08 s
+    instead of 0.78 s, a start 0.18 s instead of 0.89 s, and peak RSS drops
+    from 145 MB to 89 MB. The store is used only when it was built from the
+    exact current CSV (content included), whitelist and sensor version.
+    'maltrail-sensor --verify-trail-store' checks it; TRAIL_STORE_CACHE false
+    turns it off.
+[+] A static ARMv7 sensor build with NEON (armv7-unknown-linux-musleabihf)
+    for the Pi 2 and later on a 32-bit OS, which ran the ARMv6 build until
+    now. install.sh picks it only when /proc/cpuinfo reports neon, vfpv4 and
+    idiva, and falls back to the ARMv6 build otherwise.
+[!] REPAIR_TRUNCATED_TRAILS false was ignored: options without a USE_/CHECK_
+    style prefix arrive as text, and it was read as a boolean only.
+[=] A trail reload parses with one thread fewer than the cores, so the
+    capture worker keeps a core. Parsing trails.csv is ~15% faster (0.80 s
+    -> 0.68 s on one core).
+[!] On hosts with under 2 GB of RAM, building the trail tables took 257 s on
+    a Pi Zero and wrote 1.9 GB to its SD card, on every start and reload:
+    they were built in a file mapping, and random inserts re-dirtied pages
+    the kernel had already written back. With the trail store on, they are
+    built on the heap and written once, as the store: 25 s and 100 MB. A
+    Pi Zero now starts in 4 s with the store, 40 s without it.
+[=] A Pi Zero starts in 1.9 s instead of 5.8 s with the trail store:
+      - the store no longer hashes all of trails.csv on every start when the
+        file's inode and ctime show it untouched since the store was built
+        (ext4, XFS, btrfs, F2FS, tmpfs, overlayfs; anything else is hashed);
+      - data/ua.txt lines are syntax-checked instead of each being compiled
+        (1.8 s on a Pi Zero);
+      - static musl builds use mimalloc: musl's own malloc was a third of the
+        start. 12% less time per packet as well; glibc builds are unchanged.
+[=] The trail loader no longer "prefetches" table slots ahead of each
+    insert. It was a real load, which an in-order core (ARM11, Cortex-A53)
+    stalls on: 18% slower inserts on a Pi Zero, and the whole load was 9%
+    slower with it on a Ryzen too (0.69 s -> 0.63 s).
+[!] Multi-worker capture with CAPTURE_FANOUT_MODE source sent a host's
+    outgoing packets to the wrong worker whenever the destination MAC began
+    with 0x4 or 0x6: on transmit the kernel hands the fanout program the
+    Ethernet header, which it mistook for an IP header. 1,000 outgoing
+    packets from 40 sources all went to worker 0 of 4; they now split
+    250/250/250/250. The program reads the kernel's protocol and network
+    header offset instead of guessing.
+[!] A USERS entry no longer works as its own password. It stored
+    sha256(password), and logging in proved knowledge of exactly that, so
+    anyone who could read maltrail.conf could log in. Entries are now salted
+    PBKDF2 with a SCRAM-style proof ('python3 server.py --hash-password';
+    install.sh writes this form), and the login nonce is issued by the
+    server, so a captured login cannot be replayed after a restart. Old
+    sha256 entries still work, with a warning at start and in --doctor.
+[!] error.log was created world-writable (0666), so any local account
+    could append to it. It is 0644 now, owned by the log directory's owner,
+    and an existing world-writable one is tightened. The sensor also prints
+    a parser panic once per location rather than once per packet (a crafted
+    packet replayed at line rate flooded journald), and its capture counters
+    no longer wrap at 2^32 packets (12 hours at 100k packets/s).
+[!] install.sh installs the latest release by default instead of master.
+    The prebuilt sensor exists only for releases, so a master tree got an
+    older sensor, which ignored options newer than itself. '--ref master'
+    still works and says that the two differ.
+[!] /events capped a date range at nothing: one request for
+    0001-01-01_9999-12-31 was 3.65 million stat() calls. It uses the same
+    92-day cap as every other endpoint now. Its open log handle was also
+    kept on the session between Range requests, so two tabs read the same
+    file object and a request for one day could be answered from another.
+[+] DNS responses are checked for listed CNAME targets. A client asking for
+    an innocent-looking name the resolver aliases to a listed one never
+    looked the listed name up, so nothing matched. The event is reported
+    like the query it answers (source the client, destination the
+    resolver), its trail names both ("(x).evil.com (innocent.org)"), and a
+    response yields at most one event; targets are matched against trails
+    only, not judged by the heuristics.
+[-] Code only the retired Python sensor used: core/log.py's event writer
+    and condenser (log_event, flush_condensed_events) and core/meta.py's
+    writer and pruner. The server keeps everything it calls (the auth
+    events' syslog/logstash forwarding, severity_of, the /meta reader).
+[!] The published admin/changeme! login is accepted only from the server
+    itself; over the network it is refused with a message saying to set
+    USERS. The shipped maltrail.conf listens on 0.0.0.0, so every install
+    that kept it was open to anyone who had read the README. install.sh
+    now generates a password of the install's own and prints it once.
+[-] The per-day event index (USE_EVENT_INDEX, LOG_DIR/index/, server.py
+    --rebuild-index) is gone, and its files are removed on start. It took
+    ~10 s and twice the log's size per day to build, and opening the date
+    picker could build ~120 days in one request. /counts now counts lines
+    (44 ms per 55 MB day, exact); /hunt parses only lines that can contain
+    the query (0.17 s per 55 MB day instead of 6.2 s).
+[!] Fragmented IPv4 traffic is inspected: the kernel reassembles it
+    (CAPTURE_FANOUT_DEFRAG, now on by default; one worker joins a fanout
+    group of its own for it). A DNS query, HTTP request or ClientHello
+    split into IP fragments was never seen before.
+[!] The server's dashboard comes up at once instead of after the first
+    trail update, which runs in the background (20 s update: /ping answered
+    after 0.5 s instead of 20.5 s).
+[=] The sensor's fast hash starts from a random per-process state, so
+    colliding source addresses cannot be computed in advance.
+[!] With USE_SSL, one client that connected and never sent anything locked
+    every other user out of HTTPS, indefinitely: the TLS handshake ran on
+    the thread that accepts connections, with no timeout. It runs in the
+    request's own thread now, with a 10 s limit.
+[!] /fail2ban and /blacklist returned nothing whenever today's log held a
+    byte the locale could not decode (any non-ASCII byte under a C locale,
+    the usual one for systemd units and containers), so fail2ban banned no
+    one. They also rescanned the whole day every 8 s (~7 s of CPU per
+    65 MB day); they read only the appended bytes now.
+[!] Alert webhook failures (4xx, 5xx, timeouts) were reported as delivered
+    and lost. They are retried with backoff from a queue, on their own
+    thread, and logged. Downloads no longer silently retry HTTPS over
+    plain HTTP, which had exposed the webhook URL and the static trails'
+    checksum to anyone on the path.
+[!] A live sensor with a trails.csv already on disk starts capturing at
+    once and updates in the background. It used to detect nothing until
+    the update finished, which can take minutes, on every start.
+[=] Scan heuristics keep threshold+1 items per key instead of up to 1024,
+    and DNS tunneling judges distinctness on a pair's first 256 queries and
+    stops recording once it has reported: a flood could fill gigabytes.
+[!] The server lost most remote-sensor events whenever it was busy. Its UDP
+    receiver shared one Python interpreter with the dashboard and the trail
+    update, and with one other thread busy it lost 98% of 5,000 events/s.
+    It runs as its own process now: 0% at 20,000/s with the rest busy.
+[!] Datagrams the server refuses (wrong LOG_SERVER_SECRET, clock skew) are
+    counted per sender and listed under sensors on the dashboard. Such a
+    sensor's heartbeats are refused too, so it used to just look dead.
+[!] The sensor resolved LOG_SERVER once and kept that address for good, while
+    heartbeats re-resolved: after the server's IP changed it showed alive
+    while every event went to the old address. All remote endpoints are
+    re-resolved every minute, off the capture threads.
+[!] A failed static-trails download no longer replaces a working trails.csv
+    with a feeds-only build (a few percent of the set), which the server
+    would then hand to every sensor pulling from it. The old file is kept
+    and the update reports the failure.
+[=] Stale trails are reported every update cycle instead of once per process
+    (error.log and a new maltrail_trails_age_seconds metric), and a trail
+    update that hangs is killed after an hour instead of blocking reloads.
+[=] meta.sqlite is written by one thread, not by the capture workers: a
+    worker hands its window over in ~10-90 us instead of stalling capture
+    for the write. The write itself is one sorted upsert per row.
+[=] The trail hash table is sized to its entries instead of the next power
+    of two: 109 -> 74 MB for the full trail set (RSS 158 -> 122 MB).
+[=] The trail store is built file-backed only on hosts with under 2 GB of
+    RAM. Its pages are reclaimable only after being written back, so every
+    start and reload wrote the whole store to disk (125 MB measured on a
+    Pi 4, to its SD card) even where the heap holds it comfortably. A Pi 4
+    now writes ~5 MB in its first minute instead of 125 MB.
+[=] DNS queries for new names and subdomains are 25-37% cheaper (subdomain
+    query 660 -> 430 ns, cold 405 -> 300 ns). The tunneling heuristic decides
+    a zone's exemption once per (source, zone) pair instead of per query,
+    the exempt-zone set no longer uses SipHash, both DNS accumulators share
+    one hash of each name, the domain caches hash a name once per lookup and
+    insert, and short-key hashing no longer calls memcpy. Events unchanged.
+[=] potential remote code execution heur is improved (Issue #19646).
+[=] JA3, JA4 and certificate SHA-1 digests are computed only when the trail
+    set holds a key of that shape. The shipped trail set holds none, so a
+    TLS handshake no longer pays for an MD5, two SHA-256s and a SHA-1 that
+    could never match (ClientHello path ~5,300 -> ~1,000 instructions).
+    DNS names are decoded into a reused buffer and checked in fewer passes,
+    and the domain caches evict with SIEVE instead of LRU, so a hit sets a
+    bit instead of relinking a list (warm query 230 -> 171 ns, cold 478 ->
+    401 ns). On the reference network
+    with the shipped trail shapes the packet path runs 38% fewer
+    instructions (757M -> 467M) and replays 31% faster, events unchanged.
+[=] Faster packet path: 46% fewer instructions per packet on the reference
+    network (500 hosts, 208k packets), with byte-identical events. Release
+    builds use fat LTO (9-17% on every benchmark row); JA4's SHA-256s are
+    memoized per worker and a ClientHello parse reuses its buffers instead
+    of a dozen allocations; DNS subdomain queries no longer allocate per
+    name in the exhaustion/tunneling accumulators (1100 -> 730 ns); a QUIC
+    Initial skips server packets and cached keys, and decrypts in batches
+    (2980 -> 900 ns).
+[!] TLS and QUIC ClientHellos longer than one packet are put back together.
+    Post-quantum key shares made a browser's ~2 KB, and Chrome's shuffled
+    extension order puts the SNI in the second TCP segment about half of the
+    time (122 of 240 real Chromium handshakes); every Chrome QUIC ClientHello
+    spans two Initials. On those captures the sensor read 118 of 240 SNIs
+    and no QUIC one; now all of them, and JA3/JA4 come from the whole
+    ClientHello. Fixed memory, 64 x 4 KB per worker; no measurable cost on
+    other traffic.
+[!] IPv6 TCP was mostly invisible with the shipped CAPTURE_FILTER: libpcap's
+    tcp[] reads IPv4 only, so no IPv6 SYN (outside the HTTP/proxy ports) and
+    no IPv6 TLS handshake was captured, and SNI was read from IPv4 only. The
+    filter now spells IPv6 TCP with ip6[] offsets and also passes the second
+    segment of a ClientHello. An existing maltrail.conf keeps its filter
+    until it is updated.
+[-] USE_FAST_PREFILTER, FAST_FLOW_CUTOFF, FAST_ADMIT_LEVEL and
+    FAST_ADMIT_ADAPTIVE are gone. They configured the retired Python sensor's
+    C prefilter; all that was left of them was switching SNI matching on,
+    which is now CHECK_TLS_SNI and on by default. With DNS over HTTPS the SNI
+    is where the domain is still visible, and the handshake was already
+    parsed for JA3/JA4, so it costs one lookup per connection.
+[=] maltrail.conf cleanup. CAPTURE_FANOUT is CAPTURE_WORKERS (they were the
+    same number), CHECK_TLS_CERTIFICATES is CHECK_TLS_FINGERPRINTS (it also
+    switches JA3/JA4), and CAPTURE_BUFFER, the Python sensor's ring, is no
+    longer mandatory: its 10% is the default, so a stock install keeps the
+    same 64-256 MB libpcap ring. The old names are still read. PROCESS_COUNT
+    is no longer set: it only ever applied to EVENT_THROTTLE_MODE legacy.
+[!] /fail2ban no longer publishes the source of 'potential iot-malware
+    download': since #19622 that event fires only when one of OUR hosts fetches
+    the dropper, so the shipped FAIL2BAN_REGEX handed fail2ban the infected
+    machine it is meant to protect.
+[!] Dashboard: a heuristic on a bare TLD ('(label).com') from 50+ hosts no
+    longer folds every OTHER heuristic on that TLD into the same flood threat
+    (a DGA bot vanished inside 60 hosts' long-domain events), and a throttle
+    summary line ending in '(+N more)' joins its threat instead of opening a
+    second one.
+[+] Heuristic 'icmp_tunneling' (icmpsh, ptunnel, ICMP exfiltration): more
+    than 10 distinct echo payloads from one host to one destination that match
+    no ping tool's pattern. Real iputils ping (default, -s, -p), mtr and
+    busybox ping raised nothing; a 40-request tunnel was reported.
+[+] Heuristic 'idn_homograph': a queried name whose xn-- label, with its
+    Cyrillic/Greek/Armenian lookalike letters read as Latin, becomes a
+    whitelisted domain it is not (xn--pple-43d.com, "аpple.com"). Every IDN in
+    the Cisco and Alexa top 1M lists (3,291) raised nothing.
+[=] The default CAPTURE_FILTER keeps QUIC's data packets out of the capture
+    ring and passes only its handshake (the long-header packets, which carry
+    the SNI), the way it already passed only the start of a TCP connection.
+    QUIC is about half of what the old filter passed on a real transit link
+    (MAWI, Oct 2026). One worker under a 3 Mpps QUIC-heavy load went from 11%
+    dropped and 8,880 of 10,000 planted detections to nothing dropped and all
+    10,000. An existing maltrail.conf keeps its filter until it is updated.
+[!] The multi-worker startup warning "fanout hashes by flow" no longer
+    appears with CAPTURE_FANOUT_MODE source, the default, where it was false.
+[!] DISABLED_HEURISTICS udp_scanning / web_scanning now stop the per-packet
+    tracking those heuristics need, not only their alerts (+3.4% packets per
+    second with both muted, on a UDP-heavy mix).
+[=] DNS events on a subdomain throttle per zone: '(label).zone' trails (long
+    domains, DGA verdicts, a listed TLD or parent domain) share one budget per
+    host, zone and detection, the grouping the dashboard already shows. A DNS
+    tunnel or a DGA bot names a new label every time, so each wrote one event
+    per query: 220 for one tunnel and 177 for one bot in the reference
+    network, now 3 per minute and one '(*).zone' summary line.
+[!] The beaconing case of the replay corpus asserts its detection again. Its
+    expectation was kept for the retired Python parity harness only, so from
+    27 Aug nothing would have noticed beaconing breaking.
+[!] A scan (port, UDP, web, infection) or ICMP tunnel in the last second of
+    a replayed capture is reported. The heuristics report on the next
+    packet's arrival, and at the end of the file none arrived.
+[=] The previous/next day arrows skip days with no events, stopping at today (#19614)
+[=] Custom trails get their own class icon in the info column (#19623)
+[+] Right-click -> "Reverse DNS" for an event's addresses, resolved by the server on click (#19613)
+[=] "potential web scanning" names the paths the scanner tried (/admin, /wp-login.php, ...)
+    instead of logging a bare * (#18247); the dashboard still groups, folds and whitelists them
+    as *
+[!] A scanner listed by a feed lost its "potential port scanning" verdict: both share the trail
+    (the scanner's address), and were condensed/throttled into one line carrying only the feed's
+    info (#782)
+[!] The dashboard opens on the sensor's "today", not the viewer's; a viewer a day ahead saw an
+    empty day (#67)
+[+] SESSION_EXPIRATION_HOURS: how long a dashboard login lasts (default 24) (#106)
+[+] Format gate for every data/*.txt (sensor/tools/check_data.py), run on any data/ change: their
+    loaders skip a line they cannot read, so a typo there passed CI and did nothing (#19624). It
+    found a whitelist entry that was never whitelisted (inline comment), three IPv6 worst-ASN
+    ranges the loader never read (now supported), and UA patterns that compiled differently per
+    Python version
+[!] BLACKLIST / BLACKLIST_<NAME> no longer warn as unknown options at startup; their syntax is now
+    documented in maltrail.conf (#19610)
+[=] "another instance already running" names the process holding the port, when /proc can tell
+    (#19611)
+[!] Trail gate: a truncated IP (`http://144.172.84`), a name under no TLD (`minglu.de5`) and a
+    pasted header (`# Reference: # Reference:`) fail it (#19630, #19631, #19624)
+
+
+
+- Version 3.4 -> 3.5 (14 Oct 2026)
+
+[+] Runs on a 256 MB Raspberry Pi. The trail update needed ~1.1 GB and was
+    OOM-killed on every small box; the sensor needed 153 MB and twice that
+    across a reload. Measured in a 221 MB container with no swap, against the
+    full 1.9M trail set: update 69 MB, sensor 32 MB, reload 58 MB. Thanks to
+    #19641 for the report and the idea.
+      - the static aggregate is streamed from its cache instead of being held
+        as bytes, text and a dict at once - the update is ~255 MB on every
+        machine now, not 1.1 GB
+      - below 768 MB available (cgroup limits included) the merge spills to a
+        SQLite file; same code, byte-identical trails.csv, ~4x slower
+      - 'UPDATE_SERVER' downloads stream to disk
+      - the sensor builds its trail store into unlinked, file-backed mappings,
+        so it is reclaimable page cache instead of heap; lookups measured the
+        same speed
+      - hosts under 1 GB get a capture ring of 10% of RAM, not 64 MB
+[+] A static ARMv6 sensor ('arm-unknown-linux-musleabihf') for every 32-bit
+    Raspberry Pi, Pi 1 and Zero included; install.sh picks it on armv6l and
+    armv7l, and on a 64-bit kernel under a 32-bit userland. The release
+    replays a trail through it under an emulated Pi 1 CPU and refuses a
+    binary that does not detect it.
+[+] Basic sensor status on the dashboard (#19627).
+[+] Windows installer ('install.ps1'); NetBSD and OpenBSD join the tested
+    platform matrix, nine of nine checks each.
+[=] Workflows and shell scripts are linted in CI; a test covers the seam
+    between the sensor that writes the event log and the server that reads it.
+
+
+
+- Version 3.3 -> 3.4 (04 Sep 2026)
+
+[+] Prebuilt sensors for musl (Alpine), FreeBSD, macOS and Windows, next to
+    glibc Linux. Windows is built and RUN under Wine in CI; the Windows build
+    found four bugs that only running it could. docs/compat publishes the
+    platform matrix - 19 platforms, every capability checked, none failing.
+[+] 'LOG_SERVER_SECRET': event datagrams to the server are authenticated, with
+    a configurable replay window. Forged detections are evidence tampering.
+[+] Spamhaus DROP as a '/check_ip' verdict (#19598). One severity policy shared
+    by the server and the dashboard (#19621, #19622); a domain-only malware
+    list derived for DNS filters (#19620).
+[+] '--detect-test --keep DIR [--serve]' keeps the generated events and serves
+    them; 'DISABLED_HEURISTICS' documents all eight and warns on a typo.
+[!] The released Linux sensor could not capture at all: the statically linked
+    libpcap refused promiscuous mode on 'any'. Found by the new captures
+    column of the platform matrix.
+[!] The dashboard silently dropped every JA3 and JA4 detection.
+[!] install.sh died on the whole RHEL 9 family (curl-minimal conflict), and on
+    FreeBSD and macOS (four Linux assumptions).
+[!] '/fail2ban' published a field fragment instead of the attacker; '/geo'
+    skipped JSON lines; 'cleared.txt' did nothing on a JSON log; '/hunt' fails
+    closed on a netfilter it cannot parse; '(custom)' masking looks at the
+    reference field only.
+[-] Two frozen feeds and cleantalk; Googlebot is no longer called an attacker.
+    Removed the retired mmap ring, core/fastfilter.py and the unused cargo-fuzz
+    crate (parser fuzzing moved into the test suite).
+
+
+
+- Version 3.2 -> 3.3 (31 Aug 2026)
+
+[-] The Python sensor ('old/') is retired, with the harness that only existed
+    to diff against it.
+[+] Decapsulation of VXLAN, GENEVE, GRE, ERSPAN and IP-in-IP; stacked VLAN
+    (QinQ) tags; the full IPv6 extension-header chain. Each of these used to
+    drop the frame, which on such a link means a sensor that sees nothing.
+[+] DNS tunneling detection, built to be hard to trigger.
+[+] 'LOCAL_LOG_FORMAT text|json' (#19130), read by every server-side reader;
+    the ignore list accepts networks, ranges and port ranges (#19142); more
+    than one day of events can be selected (#4).
+[+] A reference network (sensor/tools/refnet.py): a synthetic LAN with planted
+    ground truth, so detection rate and noise are numbers.
+[=] Multi-worker capture uses source-affine fanout by default; flow hashing
+    split a scanner's evidence across workers and lost scan alerts.
+[=] '/trails' answers an unchanged set with 304 instead of 84 MB; '/events' is
+    compressed and validated; the dashboard sorts and opens the drawer faster.
+[!] Constant-time auth compare; the shipped fail2ban regex no longer bans our
+    own hosts; address trails are gated like names (#19607); trails naming a
+    registry instead of a host fail the build.
+[=] The version lives in five files and one command now bumps all of them.
+
+
+
+- Version 3.1.1 -> 3.2 (27 Aug 2026)
+
+[+] Static trails moved to their own repository (stamparm/trails) and are now
+    distributed as one assembled, signed file instead of shipped in the source
+    tree. They were 98.7% of every blob byte in this repository's history and
+    9,169 of 9,549 commits, which made 'git log', 'blame' and 'bisect' useless
+    on the code and meant updating detection required pulling a new version of
+    the software. This repository went from 9,578 commits and a 110 MiB pack to
+    344 and 3.3 MiB. Set 'STATIC_TRAILS_URL' (shipped in maltrail.conf); pin it
+    to a dated release if you want to control when new content lands.
+[!] UPGRADING FROM 3.1.x: an older maltrail.conf has no 'STATIC_TRAILS_URL', and
+    without it the static trail set is not loaded at all. The updater prints a
+    banner, 'server --doctor' fails, and 'maltrail-sensor -T' fails, rather than
+    letting detection quietly shrink to heuristics and feeds. Copy the option
+    from the shipped maltrail.conf, or re-run install.sh.
+[+] Releases now carry a trail-set snapshot ('trails-bootstrap.csv.gz') and
+    install.sh seeds the runtime cache from it, so a first start detects
+    immediately - including with no connectivity at all.
+[+] The trail set is fetched gzipped, and only when it has changed: the
+    published sha256 is checked first, so a deployment updating more often than
+    the content moves transfers 65 bytes instead of 11 MB. A payload that does
+    not match its digest is refused in favour of the cache.
+[+] Every content commit is now gated (reachability, canaries, assembly) in the
+    content repository - the per-commit check that did not exist before.
+[=] 'trails/feeds' became 'feeds/'; 'trails/static' and 'trails/custom' stopped
+    pretending to be feeds. They were plugin modules only so update_trails()
+    could run one loop, which is why 'DISABLED_FEEDS static' silently disabled
+    1.6M trails. Three explicit sources through one merge rule now, same order.
+[=] 'CUSTOM_TRAILS_DIR' no longer defaults inside the installation directory.
+[+] Alert webhook: POST events at or above a severity threshold, with dedup.
+[+] Per-day sidecar event index: exact '/counts', '/hunt' skips non-matching
+    lines. Trail-confidence sidecar surfaced in '/check' and the trail drawer.
+[+] TLS client fingerprints (JA3/JA4) matched as trails; new beaconing
+    heuristic; 'server --doctor' preflight; both config parsers flag unknown
+    options.
+[!] An exact static trail now beats a whitelisted ancestor (longest match), so
+    3,082 trails on shared platforms that were loaded, counted and could never
+    fire now do.
+[!] UDP event intake was losing 24% at 10k events/s - a thread and an open() per
+    datagram. Lossless intake went from 5,000 to 20,000 events/s.
+[!] '/hunt' IP search was 9x slower than a substring hunt over the same log.
+[!] '--detect-test' told a healthy install its detection was broken;
+    '--smoke-test' printed nothing and exited 1; every IPv6 event was unmapped
+    on the attack map.
+[!] Refuses to start with the private key Maltrail used to ship. RIPEstat is
+    proxied through '/ripe' so script-src is 'self' again.
+
+
+
+- Version 3.1 -> 3.1.1 (11 Aug 2026)
+
+[+] 'install.sh': one command sets up a working deployment - dependencies,
+    a shallow clone, the prebuilt sensor, an unprivileged user, log and
+    state directories, '/etc/maltrail.conf', systemd units and setcap.
+    Re-running it upgrades. Run from inside a checkout you already have, it
+    installs THAT tree and never touches its git state. Exercised in
+    ubuntu, debian, fedora, opensuse and alpine containers on every commit,
+    where the server is started and asked for '/ping'
+[!] Release binaries are built against glibc 2.28 (in an AlmaLinux 8
+    container) instead of the runner's 2.39, so they actually start on
+    RHEL 8+, Debian 10+, Ubuntu 18.04+ and Leap 15.x. Before this they
+    failed at exec with "GLIBC_2.39 not found" on most enterprise
+    distributions. The release now refuses to publish a binary needing
+    anything newer
+[!] Python 3.6 works again. The whole 3.7 floor came down to ONE call -
+    'str.isascii()' in core/update.py - which made the trail update die on
+    every distribution whose stock 'python3' is 3.6 (RHEL 8, CentOS 7,
+    openSUSE Leap 15 / SLE 15, Amazon Linux 2), leaving an empty trail set
+    and a sensor that detected nothing. There is a 3.6 path now, the whole
+    server suite and a full offline trail build run on 3.6.15 in CI, and the
+    sensor's interpreter floor follows
+[!] The Docker image adapts to the storage it is given instead of demanding uid
+    10001 own it: 'docker/entrypoint.sh' picks the uid that can write the log
+    and state directories (bind-mount owner, 'PUID'/'PGID', or the image's own
+    user), then drops privileges before starting anything (#19596)
+[!] 'cap_add: NET_RAW' had no effect on the sensor container: Docker grants a
+    capability in the bounding set and leaves the ambient set empty for a
+    non-root 'USER', so the capture socket failed with EPERM no matter what the
+    compose file said. The entrypoint raises the ambient capabilities, and only
+    for the sensor
+[!] The sensor never updated its trails when started without an absolute '-c'
+    path - a relative configuration file resolved the repository root to '',
+    and chdir('') failed as 'unable to run python3.12: No such file or
+    directory'. That is every Docker and tarball install: the sensor ran on
+    with an empty trail set and detected nothing
+[!] 'docker compose -f docker/docker-compose.yml up' failed outright: compose
+    resolves relative bind-mount paths against the compose file's directory, so
+    './maltrail.conf' meant 'docker/maltrail.conf', which does not exist
+
+
+
+- Version 3.0.1 -> 3.1 (11 Aug 2026)
+
+[+] The sensor matches TLS server certificates against the trail set by their
+    SHA-1 fingerprint ('CHECK_TLS_CERTIFICATES', new 'CERT' trail type), fed by
+    the new 'sslblcert' feed (~10,400 C2 certificates from abuse.ch SSLBL). A
+    certificate outlives the address and domain in front of it, so it keeps
+    matching after those rotate. Rated 'suspicious' rather than malware
+[+] New '/check?q=<domain|ip|url>' server endpoint: answers whether one
+    indicator is in the trail set and which key matched, reading through the
+    memory-mapped trail store so it costs no memory. Custom trails require a
+    session, since 'ENABLE_MASK_CUSTOM' already treats their names as private
+[+] 'SYSLOG_SERVER' and 'LOGSTASH_SERVER' may each name several collectors,
+    separated by commas, for redundant SIEM targets
+[+] New 'torprojectnodes' feed: all running Tor relays from the Tor Project's
+    own Onionoo API, not only exit nodes - a client connects to a guard relay
+    and never to an exit, so outbound Tor use was previously invisible
+[!] Both sensors now parse PPPoE-encapsulated IP. Traffic mirrored from a
+    DSL/fibre uplink is PPPoE end to end, so a SPAN port carrying it was
+    detected as nothing at all while the capture host's own traffic was fine
+[!] 'retrieve_content' keeps cookies across a redirect, which restores three
+    cybercrime-tracker feeds (~39,000 indicators) that a cookie-and-redirect
+    challenge had silently reduced to zero
+[!] Removed six feeds whose services were retired years ago (Palevo Tracker,
+    Ransomware Tracker x3, ZeuS Tracker x2), and repointed 'feodotrackerip' at
+    the CSV that abuse.ch still fills. A feed that yields nothing is now
+    reported; that warning used to be suppressed for abuse.ch URLs, which is
+    why all seven rotted unnoticed
+[!] '/blacklist' is gated like '/fail2ban' ('BLACKLIST_ALLOWLIST', falling back
+    to 'FAIL2BAN_ALLOWLIST'); an authenticated session also passes. It reads the
+    event log and returned the flagged source IPs to anyone
+[!] The Docker image health-checks the process it actually runs. Its default
+    command is the server, but the healthcheck ran the sensor's preflight, so a
+    server-only container reported itself unhealthy while serving correctly
+[=] Docker: 'MALTRAIL_UID'/'MALTRAIL_GID' build args, and documentation for
+    bind-mounted log directories, which keep the host's ownership and leave the
+    unprivileged container unable to write the daily log
+[=] 'sensor/tools/check.sh', 'parity.py' and 'bench_compare.py' report why they
+    cannot run instead of failing obscurely: missing toolchain or capture
+    bindings, an interpreter older than 3.7, and a benchmark whose reference
+    sensor never started
+[=] Multiple updates and optimizations for regular static trails and the whitelist
+
+
+
+- Version 3.0 -> 3.0.1 (10 Aug 2026)
+
+[!] The sensor now verifies that the Python driving the trail updater is 3.7+
+    (core/update.py needs 'str.isascii()'), and prefers a newer 'python3.N' on
+    PATH over an older default 'python3'. On distributions whose python3 is 3.6
+    (openSUSE Leap 15, SLE 15) the trail set silently failed to build, leaving a
+    sensor that detected NOTHING while '-T' reported the interpreter as present
+    and the configuration test as passed
+[!] '-T' fails, rather than passing with warnings, when the trail updater cannot
+    run at all
+[=] '-T' prints the command that fixes an unwritable or missing LOG_DIR, and
+    names the interpreter and version it found
+[=] 'sensor/tools/check.sh' checks for cargo/rustfmt/clippy/python3 before doing
+    any work, names the package that provides each, and states that none of them
+    are needed to build or run the sensor
+[=] Documented prerequisites that were previously assumed: 'setcap'
+    (libcap2-bin / libcap / libcap-progs), Python 3.7+, and that a distribution's
+    packaged Rust 1.74 is sufficient, so 'rustup' should not be installed
+    alongside it
+[!] Fixed the quick-start command that created LOG_DIR: '-g "$USER"' assumed a
+    group named after the user, which does not exist on every distribution
+
+
+
+- Version 2.2 -> 3.0 (08 Aug 2026)
+
+[+] The sensor is rewritten in Rust and becomes the sensor: 'sensor/', built with
+    'cargo build --release'
+[+] Sensor '-T' preflight validates configuration, trails, whitelist, log directory,
+    capture filter and capabilities, and exits non-zero, so a broken deployment can be
+    caught before it runs blind
+[+] Prometheus metrics endpoint for the sensor ('STATS_ADDRESS'), exposing dropped
+    packets, trail generation, per-worker counters and build info
+[+] Trail reloads are atomic and happen without a restart, on SIGHUP or within a second
+    of the trail file changing
+[+] Event throttling is reworked into three selectable modes: burst-then-summarize
+    (default), byte-exact legacy, and off
+[=] The sensor captures with ONE worker by default and no longer derives its worker
+    count from 'PROCESS_COUNT'. The kernel flow-hashes capture while the scan
+    heuristics count per source, so the previous default of 16 ran every install with
+    diluted heuristics to buy throughput a single worker already has; scaling out is
+    now an explicit 'CAPTURE_FANOUT'/'CAPTURE_WORKERS' opt-in. Exact trail detection is
+    identical at any worker count
+[+] The sensor writes the condensed observable store ('USE_CONDENSED_STORAGE',
+    'meta.sqlite') that feeds the server's novelty and retro-hunt views, in the same
+    format core/meta.py produces and the server reads
+[+] Differential parity harness: a generated fixture corpus plus one sampled from the
+    operator's real trails.csv, replayed through both sensors, requiring byte-identical
+    events and an identical condensed observable store ('sensor/tools/parity.py')
+[+] 'sensor/tools/check.sh' runs the whole gate: formatting, lints, tests in both debug
+    and release profiles, and both parity corpora
+[+] systemd units run both the sensor and the server as an unprivileged user, with
+    systemd-managed state/log directories, a read-only filesystem, and exactly
+    CAP_NET_RAW + CAP_NET_ADMIN for the sensor
+[-] Python 2 support is dropped; Python 3.7+ is required and 'thirdparty/' is removed
+[-] Plugin support is removed from both sensors, along with 'plugins/'
+[-] The sample SSL PEM is no longer shipped: a private key in a public repository is a
+    private key everybody already has (see the 'openssl' hint in maltrail.conf)
+[-] 'requirements.txt' is removed: the server is standard library only, and the old
+    sensor's pcapy-ng dependency now lives in 'old/requirements.txt'
+[=] The previous Python sensor moves to 'old/', kept as the reference implementation and
+    as the oracle the parity harness replays against
+[=] Runtime data files (whitelist, ua, worst_asns, cdn_ranges, bogon_ranges,
+    ignore_events) move from 'misc/' to 'data/'; 'misc/' is no longer in the repository
+[=] Sensor throughput: 865 ns/packet against 23,448 ns/packet for the old sensor on the
+    same capture and the same trail set, and one worker per core rather than a single
+    capture process feeding a shared-memory ring
+[!] The sensor now refreshes trails on its own timer, as sensor.py always did; without it
+    a long-running sensor detected against whatever trails.csv it started with
+[!] Docker images build and run again, unprivileged, with the sensor enabled
+[!] '--version' and other short-lived invocations no longer lose their output to
+    os._exit() skipping stdio flushing
+[=] Multiple updates and optimizations for regular static trails and the whitelist
+
+
+
+- Version 2.1 -> 2.2 (01 Aug 2026)
+
+[+] Retro hunt over collected observables
+[+] Searchable metadata collection ('USE_CONDENSED_STORAGE', 'meta.sqlite')
+[+] Geomap in the reporting interface, and the heatmap returns in place of the calendar
+[+] Events expand to show the source trail file they came from
+[+] Fast in-C prefilter and heuristics engine: sliding-window/stealth/UDP scan detection,
+    capture fanout and CPU affinity, per-heuristic muting (new capture paths opt-in)
+[+] The sensor column returns to the table, detail drawer, filter and export, for
+    multi-sensor deployments
+[!] RIPE geo lookups get an air-gap circuit breaker, so an offline server no longer
+    storms retries and spams the console
+[!] Bug fixes (Issues #19558, #19559, #19561, #19562, #19564, #19565, #19581)
+[=] Multiple updates and optimizations for regular static trails and the whitelist
+
+
+
+- Version 1.5 -> 2.1 (01 Jul 2026)
+
+[+] New reporting interface
+[+] '--smoke-test' and '--detect-test' self-checks
+[+] Server caches '_counts'/'_statics', caps POST size and applies a request timeout
+[=] Drastic reduction in trail RAM usage
+[=] Dashboard is faster and more robust: 'complete()' rework, debounced resize, fixed
+    handler leak, no more NaN charts
+[!] Trail regexes were silently cleared during reloads
+[!] Trail files were written and read non-atomically
+[!] Logging concurrency and memory fixes
+[!] CACHE_TYPE enum fix
+[!] Offline PCAPs with oversized packets no longer break the sensor
+[!] '/events' is served correctly when the client sends no Range header
+[-] Defunct/obsolete feed removed
+[=] Multiple updates and optimizations for regular static trails and the whitelist
+
+
+
+- Version 1.4 -> 1.5 (01 Jun 2026)
+
+[=] Multiple updates and optimizations for regular static trails and the whitelist
+
+
+
+- Version 1.3 -> 1.4 (01 May 2026)
+
+[!] CIDR mask validation no longer relies on 'assert', which is stripped under optimized
+    Python ('python -O')
+[=] Multiple updates and optimizations for regular static trails and the whitelist
+
+
+
+- Version 1.2 -> 1.3 (01 Apr 2026)
+
+[!] Charts size themselves from the browser window rather than the monitor
+[=] Multiple updates and optimizations for regular static trails and the whitelist
+
+
+
+- Version 1.1 -> 1.2 (01 Mar 2026)
+
+[+] FAIL2BAN_ALLOWLIST is implemented (Issue #19386)
+[=] Multiple updates and optimizations for regular static trails and the whitelist
+
+
+
+- Version 1.0 -> 1.1 (01 Feb 2026)
+
+[=] Multiple updates and optimizations for regular static trails and the whitelist
+
+
+
+- Version 0.88 -> 1.0 (01 Jan 2026)
+
+[=] Multiple updates and optimizations for regular static trails and the whitelist
+[=] Major version is updated
+[=] Project historical data trimmed, ~ 420Mb freed
+
+
+
+- Version 0.87 -> 0.88 (01 Dec 2025)
+
+[=] Multiple updates and optimizations for regular static trails and the whitelist
+
+
+
+- Version 0.86 -> 0.87 (01 Nov 2025)
+
+[=] "potential sql injection" heur is improved (Issue #19356)
+[=] Multiple updates and optimizations for regular static trails and the whitelist
+
+
+
+- Version 0.85 -> 0.86 (01 Oct 2025)
+
+[=] Multiple updates and optimizations for regular static trails and the whitelist
+
+
+
+- Version 0.84 -> 0.85 (01 Sep 2025)
+
+[=] Multiple updates and optimizations for regular static trails and the whitelist
+
+
+
+- Version 0.83 -> 0.84 (01 Aug 2025)
+
+[=] Multiple improvements for Maltrail in Docker (Issues #19323, #19325)
+[=] Multiple updates and optimizations for regular static trails and the whitelist
+[-] Removing defunct blacklist (Issue #19339)
+
+
+
+- Version 0.82 -> 0.83 (01 Jul 2025)
+
+[!] Fix the bug of self-stored XSS in aliases (Issue #19321)
+[=] Multiple updates and optimizations for regular static trails and the whitelist
+
+
+
+- Version 0.81 -> 0.82 (01 Jun 2025)
+
+[=] Multiple updates and optimizations for regular static trails and the whitelist
+
+
+
+- Version 0.80 -> 0.81 (01 May 2025)
+
+[=] Multiple updates and optimizations for regular static trails and the whitelist
+
+
+
+- Version 0.79 -> 0.80 (01 Apr 2025)
+
+[!] Fix the bug of using a custom path configuration file (Issue #19304)
+[=] Multiple updates and optimizations for regular static trails and the whitelist
+[-] Removing defunct blacklist (Issue #19305)
+
+
+
+- Version 0.78 -> 0.79 (01 Mar 2025)
+
+[=] Multiple updates and optimizations for regular static trails and the whitelist
+
+
+
+- Version 0.77 -> 0.78 (01 Feb 2025)
+
+[=] Multiple updates and optimizations for regular static trails and the whitelist
+
+
+
+- Version 0.76 -> 0.77 (01 Jan 2025)
+
+[=] Multiple updates and optimizations for regular static trails and the whitelist
+
+
+
+- Version 0.75 -> 0.76 (01 Dec 2024)
+
+[=] Multiple updates and optimizations for regular static trails and the whitelist
+
+
+
+- Version 0.74 -> 0.75 (01 Nov 2024)
+
+[=] Multiple updates and optimizations for regular static trails and the whitelist
+
+
+
+- Version 0.73 -> 0.74 (01 Oct 2024)
+
+[=] Multiple updates and optimizations for regular static trails and the whitelist
+
+
+
+- Version 0.72 -> 0.73 (01 Sep 2024)
+
+[=] Multiple updates and optimizations for regular static trails and the whitelist
+
+
+
+- Version 0.71 -> 0.72 (01 Aug 2024)
+
+[=] Multiple updates and optimizations for regular static trails and the whitelist
+
+
+
+- Version 0.70 -> 0.71 (01 Jul 2024)
+
+[=] Maltrail docker container run is improved (Issue #19260)
+[=] php-inj detection is improved (Issue #19262)
+[=] Python 3.12 compability is improved (Issue #19257)
+[=] Multiple updates and optimizations for regular static trails and the whitelist
+
+
+
+- Version 0.69 -> 0.70 (01 Jun 2024)
+
+[=] cruzit feed URL changed (Issue #19253)
+[=] Multiple updates and optimizations for regular static trails and the whitelist
+
+
+
+- Version 0.68 -> 0.69 (01 May 2024)
+
+[+] Support of simpleton IPv6 bogon address handling was added
+[=] Multiple updates and optimizations for regular static trails and the whitelist
+
+
+
+- Version 0.68 -> 0.69 (01 May 2024)
+
+[+] Support of simpleton IPv6 bogon address handling was added
+[=] Multiple updates and optimizations for regular static trails and the whitelist
+
+
+
+- Version 0.67 -> 0.68 (01 Apr 2024)
+
+[=] Multiple updates and optimizations for regular static trails and the whitelist
+
+
+
+- Version 0.66 -> 0.67 (01 Mar 2024)
+
+[=] Handling usage of pcapy lib instead of pcapy-ng is improved (Issue #19242)
+[=] Fixed /server.py and /sensor.py restart in docker container (Issue #19243)
+[=] Multiple updates and optimizations for regular static trails and the whitelist
+
+
+
+- Version 0.65 -> 0.66 (01 Feb 2024)
+
+[=] Multiple updates and optimizations for regular static trails and the whitelist
+
+
+
+- Version 0.64 -> 0.65 (01 Jan 2024)
+
+[+] Customisable blacklists via BLACKLIST option in /maltrail.conf file (Issue #19230)
+[=] Multiple updates and optimizations for regular static trails and the whitelist
+
+
+
+- Version 0.63 -> 0.64 (01 Dec 2023)
+
+[=] Multiple updates and optimizations for regular static trails and the whitelist
+
+
+
+- Version 0.62 -> 0.63 (01 Nov 2023)
+
+[=] FAIL2BAN_REGEX and REMOTE_SEVERITY_REGEX options were updated to handle "potential iot-malware download" heur (Issue #19207)
+[=] Abuseipdb feed was updated (Issue #19208)
+[=] "potential remote code execution" heur for CVE-2016-0545 detection is updated (Issue #19210)
+[=] "potential remote code execution" heur is updated for MacOS process list tracking in HTTP POST-req (Issue #19214)
+[=] Multiple updates and optimizations for regular static trails and the whitelist
+
+
+
+- Version 0.61 -> 0.62 (01 Oct 2023)
+
+[=] Multiple updates and optimizations for regular static trails and the whitelist
+[=] Updates for mass_scanner and worst_asns trails
+
+
+
+- Version 0.60 -> 0.61 (01 Sep 2023)
+
+[!] Workaround to have working searx server (Issue #19199)
+[=] Multiple updates and optimizations for regular static trails and the whitelist
+
+
+
+- Version 0.59 -> 0.60 (01 Aug 2023)
+
+[=] Multiple updates and optimizations for regular static trails and the whitelist
+
+
+
+- Version 0.58 -> 0.59 (01 Jul 2023)
+
+[=] Multiple updates and optimizations for regular static trails and the whitelist
+
+
+
+- Version 0.57 -> 0.58 (01 Jun 2023)
+
+[=] Multiple updates and optimizations for regular static trails and the whitelist
+
+
+
+- Version 0.56 -> 0.57 (01 May 2023)
+
+[!] Fixed login page GUI issue for mobile devices (Issue #19153)
+[!] Fixed incorrect parsing of ViriBack feed (Issue #19154)
+[=] Added new descriptions in "Specific detections" Wiki chapter
+[=] Multiple updates and optimizations for regular static trails and the whitelist
+
+
+
+- Version 0.55 -> 0.56 (01 Apr 2023)
+
+[=] Minor update for /feeds/emergingthreatsdns.py (Issue #19147)
+[=] Multiple updates and optimizations for regular static trails and the whitelist
+
+
+
+- Version 0.54 -> 0.55 (01 Mar 2023)
+
+[!] Fixed unauthenticated OS command injection vulnerability in http.py (Issue #19146)
+[=] Minor update for _process_packet func in sensor (Issue #19129)
+[=] Multiple updates and optimizations for regular static trails and the whitelist
+
+
+
+- Version 0.53 -> 0.54 (01 Feb 2023)
+
+[=] Multiple updates and optimizations for regular static trails and the whitelist
+
+
+
+- Version 0.52 -> 0.53 (01 Jan 2023)
+
+[-] Defunct 360-netlab feeds were deleted (Issue #19138)
+[=] "potential data leakage" heur is improved
+[=] Multiple updates and optimizations for regular static trails and the whitelist
+
+
+
+- Version 0.51 -> 0.52 (01 Dec 2022)
+
+[=] "potential iot-malware download" heur is improved
+[=] Multiple updates and optimizations for regular static trails and the whitelist
+
+
+
+- Version 0.50 -> 0.51 (01 Nov 2022)
+
+[+] New Wiki pages are added
+[!] Fixed deadlock of Docker output to stdout (Issue #19121)
+[!] Definition of network interfaces is improved (Issue #19123)
+[!] Fixed regex for /360bigviktor.py feed (Issue #19124)
+[!] Fixed syscalls handling (Issue #19125)
+[=] "potential remote code execution" heuristic is improved
+[=] Multiple updates and optimizations for regular static trails and the whitelist
+
+
+
+- Version 0.49 -> 0.50 (01 Oct 2022)
+
+[=] "potential remote code execution" heur for CVE-2022-30190 detection is updated
+[=] "Maltrail detection nuances" wiki-page is updated
+[=] "Trail classes" wiki-page is updated
+[=] Multiple updates and optimizations for regular static trails and the whitelist
+
+
+
+- Version 0.48 -> 0.49 (01 Sep 2022)
+
+[!] Fixed row rendering in UI (Issue #19109)
+[=] Multiple updates and optimizations for regular static trails and the whitelist
+
+
+
+- Version 0.47 -> 0.48 (01 Aug 2022)
+
+[=] Multiple updates and optimizations for regular static trails and the whitelist
+
+
+
+- Version 0.46 -> 0.47 (01 Jul 2022)
+
+[+] "potential ssti injection" heuristic is added (CVE-2022-26134)
+[=] "potential data leak" heuristic is improved
+[=] "Trail-classes" wiki page is updated
+[=] /requirements.txt file is updated (pcapy-ng)
+[=] Multiple updates and optimizations for regular static trails and the whitelist
+
+
+
+- Version 0.45 -> 0.46 (01 Jun 2022)
+
+[+] New Wiki page is added
+[=] "potential remote code execution" heuristic is improved (CVE-2022-1388)
+[=] Multiple updates and optimizations for regular static trails and the whitelist
+
+
+
+- Version 0.44 -> 0.45 (01 May 2022)
+
+[+] systemd-based realization for Maltrail sensor.py, server.py and ipset/iptables ban-list (dedicated repo) have added
+[+] New Wiki pages are added
+[=] "potential remote code execution" heuristic is improved (detection for Java-related RCE stuff)
+[=] Multiple updates and optimizations for regular static trails and the whitelist
+
+
+
+- Version 0.43 -> 0.44 (01 Apr 2022)
+
+[=] "potential remote code execution" heuristic is improved
+[=] Multiple updates and optimizations for regular static trails and the whitelist
+
+
+
+- Version 0.42 -> 0.43 (01 Mar 2022)
+
+[=] "potential remote code execution" heuristic is improved
+[=] Multiple updates and optimizations for regular static trails and the whitelist
+
+
+
+- Version 0.41 -> 0.42 (01 Feb 2022)
+
+[=] Multiple updates and optimizations for regular static trails and the whitelist
+
+
+
+- Version 0.40 -> 0.41 (01 Jan 2022)
+
+[+] "potential remote code execution" heuristic is extended for log4j/log4shell (CVE-2021-44228) vulnerability detection
+[+] "generic_log4shell.txt" and "hacked_log4j.txt" trails were added for log4j/log4shell (CVE-2021-44228) vulnerability static detection
+[=] Multiple updates and optimizations for regular static trails and the whitelist
+
+
+
+- Version 0.39 -> 0.40 (01 Dec 2021)
+
+[=] Multiple updates and optimizations for regular static trails and the whitelist
+
+
+
+- Version 0.38 -> 0.39 (01 Nov 2021)
+
+[=] "potential directory traversal" heuristic is extended
+[=] Multiple updates and optimizations for regular static trails and the whitelist
+
+
+
+- Version 0.37 -> 0.38 (03 Oct 2021)
+
+[=] Multiple updates and optimizations for regular static trails and the whitelist
+
+
+
+- Version 0.36 -> 0.37 (02 Sep 2021)
+
+[=] Multiple updates and optimizations for regular static trails and the whitelist
+
+
+
+- Version 0.35 -> 0.36 (02 Aug 2021)
+
+[=] Multiple updates and optimizations for regular static trails and the whitelist
+
+
+
+- Version 0.34 -> 0.35 (04 Jul 2021)
+
+[+] Added the prototype of heur for potential web scanning attempts
+[=] Multiple updates and optimizations for regular static trails and the whitelist
+
+
+
+- Version 0.33 -> 0.34 (10 Jun 2021)
+
+[=] Multiple updates and optimizations for regular static trails and the whitelist
+
+
+
+- Version 0.32 -> 0.33 (10 Jun 2021)
+
+[=] Multiple updates and optimizations for regular static trails and the whitelist
+
+
+
+- Version 0.31 -> 0.32 (10 May 2021)
+
+[!] Fixed PR_END_OF_FILE_ERROR bug, when using HTTPS for Maltrail's server (Issue #16217)
+[!] Fixed bug with TLSv1_2_METHOD (Issue #16250)
+[+] Added displaying real IP behind Cloudflare's one (Issue #20)
+[=] Multiple updates and optimizations for regular static trails and the whitelist
+
+
+
+- Version 0.30 -> 0.31 (01 Apr 2021)
+
+[=] Multiple updates and optimizations for regular static trails and the whitelist
+
+
+
+- Version 0.29 -> 0.30 (01 Mar 2021)
+
+[=] Multiple updates and optimizations for regular static trails and the whitelist
+
+
+
+- Version 0.28 -> 0.29 (01 Feb 2021)
+
+[+] Two new UI features (hide threat and report false positive options)
+[+] Auto-refresh for Maltrail web-page (/?refresh=N, where N in seconds. Issue #624)
+[+] Maltrail demo pages are released: maltraildemo.github.io
+[=] Multiple updates and optimizations for regular static trails and the whitelist
+[=] Potential DNS changer heur is improved
+[+] Implemented colorized console output
+[=] Minor style revamp and improved look and feel on mobile phones
+[-] Memory check is removed
+[+] Added info for proper Maltrail citation (/CITATION.cff)
+[=] Added starting and ending times to console output
+
+
+
+- Version 0.27 -> 0.28 (01 Jan 2021)
+
+[+] Implementing support for LOGSTASH_SERVER (Logs in JSON format)
+[+] Implementing REMOTE_SEVERITY_REGEX (Issue #13251)
+[=] Sensor is able to get started without server (Issue #6020)
+[=] Multiple updates and optimizations for regular static trails and the whitelist

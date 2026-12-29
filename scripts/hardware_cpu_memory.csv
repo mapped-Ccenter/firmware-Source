@@ -1,0 +1,10 @@
+vendor,model,cpu,ram,storage,source_url
+MikroTik,RB5009UG+S+IN,"88F7040, 4 núcleos, 1.4 GHz",1 GB,1 GB NAND,https://mikrotik.com/product/rb5009ug_s_in
+MikroTik,CCR2004-1G-12S+2XS,"AL32400, 4 núcleos, 1.7 GHz",4 GB,128 MB NAND,https://mikrotik.com/product/ccr2004_1g_12s_2xs
+MikroTik,CRS326-24G-2S+RM,"98DX3236, 2 núcleos, 800 MHz",512 MB,16 MB flash,https://mikrotik.com/product/CRS326-24G-2SplusRM
+Deciso (OPNsense),DEC740,"x86-64, 4 núcleos, 2.2 GHz",4 GB,128 GB SSD,https://shop.opnsense.com/dec700-series-opnsense-desktop-security-appliance/
+Deciso (OPNsense),DEC750,"x86-64, 4 núcleos, 2.2 GHz",8 GB,256 GB SSD,https://shop.opnsense.com/dec700-series-opnsense-desktop-security-appliance/
+Deciso (OPNsense),DEC2752,"AMD Ryzen Embedded, 4 núcleos, 2.2 GHz",8 GB,256 GB SSD,https://shop.opnsense.com/dec2700-series-opnsense-rack-security-appliance-2024-update/
+Deciso (OPNsense),DEC2770,"AMD Ryzen Embedded, 4 núcleos, 2.2 GHz",8 GB,256 GB SSD,https://shop.opnsense.com/dec2700-series-opnsense-rack-security-appliance-2024-update/
+Cisco,Catalyst 9300 y 9300L,x86,8 GB,16 GB flash,https://www.cisco.com/c/dam/global/en_sg/solutions/small-business/pdfs/cisco_catalyst_9300_series_brochure.pdf
+Cisco,Catalyst 9300X,x86,16 GB,16 GB flash,https://cisco.com/c/en/us/products/collateral/switches/catalyst-9300-series-switches/nb-06-cat9300-ser-data-sheet-cte-en.html

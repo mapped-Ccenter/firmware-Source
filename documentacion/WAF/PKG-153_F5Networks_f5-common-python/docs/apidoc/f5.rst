@@ -1,0 +1,29 @@
+f5 package
+==========
+
+.. toctree::
+    :glob:
+
+    f5.bigip
+    f5.bigip.cm
+    f5.bigip.tm
+    f5.bigip.shared
+    f5.multi_device
+
+.. automodule:: f5
+    :members:
+
+f5.sdk_exception
+----------------
+
+.. automodule:: f5.sdk_exception
+    :members:
+
+    Base Exception
+    ~~~~~~~~~~~~~~
+
+    .. py:currentmodule:: f5.sdk_exception
+
+    .. autosummary::
+
+        F5SDKError

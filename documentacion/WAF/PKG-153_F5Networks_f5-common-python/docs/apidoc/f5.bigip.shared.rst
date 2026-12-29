@@ -1,0 +1,46 @@
+f5.bigip.shared
+===============
+
+Module Contents
+---------------
+
+.. automodule:: f5.bigip.shared
+    :members:
+
+    Submodule List
+    ~~~~~~~~~~~~~~
+    .. currentmodule:: f5.bigip.shared
+
+    .. autosummary::
+
+        authn
+        authz
+        file_transfer
+        iapp
+
+Submodules
+----------
+
+authn
+~~~~~
+
+.. automodule:: f5.bigip.shared.authn
+    :members:
+
+authz
+~~~~~
+
+.. automodule:: f5.bigip.shared.authz
+    :members:
+
+file_transfer
+~~~~~~~~~~~~~
+
+.. automodule:: f5.bigip.shared.file_transfer
+    :members:
+
+iapp
+~~~~
+
+.. automodule:: f5.bigip.shared.iapp
+    :members:

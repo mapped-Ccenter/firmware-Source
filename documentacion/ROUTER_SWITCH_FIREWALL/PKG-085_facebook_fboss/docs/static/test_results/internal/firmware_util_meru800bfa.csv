@@ -1,0 +1,5 @@
+"Test Case","Platform","Status","Result Time"
+"FwUtilHwTest.listFirmwareNames","meru800bfa","PASSED","2026-12-22T14:54:11Z"
+"FwUtilHwTest.validateConfig","meru800bfa","PASSED","2026-12-22T14:54:11Z"
+"FwUtilHwTest.GetEachFirmwareVersionInfo","meru800bfa","PASSED","2026-12-22T14:54:10Z"
+"FwUtilHwTest.GetAllFirmwareVersionInfo","meru800bfa","PASSED","2026-12-22T14:54:09Z"

@@ -1,0 +1,41 @@
+product_id,category,vendor,product,source_status,public_resources,package_ids,verification_basis
+COM-001,EDR/XDR,CrowdStrike,Falcon,Cerrado; sin código del producto,"Despliegue, SDK o cliente de API",PKG-010;PKG-011;PKG-012;PKG-013;PKG-014;PKG-015,Repositorios comprobados; el estado cerrado es de conocimiento general
+COM-002,EDR/XDR,Microsoft,Defender for Endpoint,Cerrado; sin código del producto,"Despliegue, Reglas y detecciones",PKG-025;PKG-003,Repositorios comprobados; el estado cerrado es de conocimiento general
+COM-003,EDR/XDR,SentinelOne,Singularity,Cerrado; sin código del producto,"Despliegue, SDK o cliente de API",PKG-032;PKG-033,Repositorios comprobados; el estado cerrado es de conocimiento general
+COM-004,EDR/XDR,Palo Alto Networks,Cortex XDR,Cerrado; sin código del producto,Reglas y detecciones,PKG-031;PKG-016,Repositorios comprobados; el estado cerrado es de conocimiento general
+COM-005,EDR/XDR,Trellix,Endpoint Security,Cerrado; sin código del producto,"Reglas y detecciones, SDK o cliente de API",PKG-027;PKG-028;PKG-131,Repositorios comprobados; el estado cerrado es de conocimiento general
+COM-006,EDR/XDR,Broadcom (Symantec),Symantec Endpoint Security,Cerrado; sin código del producto,Reglas y detecciones,PKG-036,Repositorios comprobados; el estado cerrado es de conocimiento general
+COM-007,EDR/XDR,Trend Micro,Vision One / Apex One,Cerrado; sin código del producto,SDK o cliente de API,PKG-037,Repositorios comprobados; el estado cerrado es de conocimiento general
+COM-008,EDR/XDR,Sophos,Sophos Endpoint,Cerrado; sin código del producto,SDK o cliente de API,PKG-035,Repositorios comprobados; el estado cerrado es de conocimiento general
+COM-009,EDR/XDR,Fortinet,FortiEDR,Cerrado; sin código del producto,Nada público encontrado,NINGUNO,Repositorios comprobados; el estado cerrado es de conocimiento general
+COM-010,EDR/XDR,Bitdefender,GravityZone,Cerrado; sin código del producto,Código parcial,PKG-004;PKG-005;PKG-006,Repositorios comprobados; el estado cerrado es de conocimiento general
+COM-011,EDR/XDR,ESET,ESET PROTECT,Cerrado; sin código del producto,Reglas y detecciones,PKG-022,Repositorios comprobados; el estado cerrado es de conocimiento general
+COM-012,WAF,F5,BIG-IP Advanced WAF,Cerrado; sin código del producto,"Automatización, SDK o cliente de API",PKG-151;PKG-152;PKG-153;PKG-154,Repositorios comprobados; el estado cerrado es de conocimiento general
+COM-013,WAF,Imperva (Thales),Imperva WAF,Cerrado; sin código del producto,Automatización,PKG-156,Repositorios comprobados; el estado cerrado es de conocimiento general
+COM-014,WAF,Cloudflare,Cloudflare WAF,Cerrado; sin código del producto,"Automatización, SDK o cliente de API",PKG-145;PKG-147,Repositorios comprobados; el estado cerrado es de conocimiento general
+COM-015,WAF,AWS,AWS WAF,Cerrado; sin código del producto,Automatización,PKG-141,Repositorios comprobados; el estado cerrado es de conocimiento general
+COM-016,WAF,Akamai,App & API Protector,Cerrado; sin código del producto,"Automatización, SDK o cliente de API",PKG-138;PKG-139,Repositorios comprobados; el estado cerrado es de conocimiento general
+COM-017,WAF,Fortinet,FortiWeb,Cerrado; sin código del producto,Automatización,PKG-155,Repositorios comprobados; el estado cerrado es de conocimiento general
+COM-018,WAF,Barracuda,Barracuda WAF,Cerrado; sin código del producto,Despliegue,PKG-142,Repositorios comprobados; el estado cerrado es de conocimiento general
+COM-019,IDS/IPS/NDR,Darktrace,Darktrace,Cerrado; sin código del producto,Despliegue,PKG-048,Repositorios comprobados; el estado cerrado es de conocimiento general
+COM-020,IDS/IPS/NDR,ExtraHop,ExtraHop,Cerrado; sin código del producto,SDK o cliente de API,PKG-049,Repositorios comprobados; el estado cerrado es de conocimiento general
+COM-021,IDS/IPS/NDR,Vectra AI,Vectra,Cerrado; sin código del producto,SDK o cliente de API,PKG-061,Repositorios comprobados; el estado cerrado es de conocimiento general
+COM-022,IDS/IPS/NDR,Corelight,Corelight Sensor,Cerrado; sin código del producto,"Componente abierto, Despliegue",PKG-046;PKG-047,Repositorios comprobados; el estado cerrado es de conocimiento general
+COM-023,IDS/IPS/NDR,Cisco,Secure Network Analytics,Cerrado; sin código del producto,SDK o cliente de API,PKG-045,Repositorios comprobados; el estado cerrado es de conocimiento general
+COM-024,ROUTER/SWITCH/FIREWALL,Cisco,Catalyst / IOS XE,Cerrado; partes GPL disponibles,"Automatización, Modelos YANG, Partes GPL del firmware",PKG-066;PKG-080;PKG-137;PKG-182,Repositorios comprobados; el estado cerrado es de conocimiento general
+COM-025,ROUTER/SWITCH/FIREWALL,Cisco,Nexus / NX-OS,Cerrado; sin código del producto,Automatización,PKG-067;PKG-081,Repositorios comprobados; el estado cerrado es de conocimiento general
+COM-026,ROUTER/SWITCH/FIREWALL,Cisco,Secure Firewall / ASA,Cerrado; sin código del producto,Automatización,PKG-065;PKG-079,Repositorios comprobados; el estado cerrado es de conocimiento general
+COM-027,ROUTER/SWITCH/FIREWALL,Juniper (HPE),Junos / SRX / EX / MX,Cerrado; partes GPL disponibles,"Automatización, Componente abierto, Despliegue, Modelos YANG, Partes GPL del firmware, SDK o cliente de API",PKG-091;PKG-092;PKG-093;PKG-094;PKG-095;PKG-178;PKG-179;PKG-180;PKG-181,Repositorios comprobados; el estado cerrado es de conocimiento general
+COM-028,ROUTER/SWITCH/FIREWALL,Fortinet,FortiGate / FortiOS,Cerrado; sin código del producto,"Automatización, Despliegue",PKG-086;PKG-088;PKG-087,Repositorios comprobados; el estado cerrado es de conocimiento general
+COM-029,ROUTER/SWITCH/FIREWALL,Palo Alto Networks,PA-Series / PAN-OS,Cerrado; partes GPL disponibles,"Automatización, Partes GPL del firmware, SDK o cliente de API",PKG-116;PKG-115;PKG-117;PKG-184,Repositorios comprobados; el estado cerrado es de conocimiento general
+COM-030,ROUTER/SWITCH/FIREWALL,Arista,EOS,Cerrado; sin código del producto,"Automatización, Modelos YANG, SDK o cliente de API",PKG-069;PKG-070;PKG-071;PKG-068,Repositorios comprobados; el estado cerrado es de conocimiento general
+COM-031,ROUTER/SWITCH/FIREWALL,Nokia,SR OS / SR Linux,Cerrado; sin código del producto,"Imagen de contenedor, Modelos YANG, SDK o cliente de API",PKG-096;PKG-097;PKG-098;PKG-099,Repositorios comprobados; el estado cerrado es de conocimiento general
+COM-032,ROUTER/SWITCH/FIREWALL,HPE Aruba Networking,AOS-CX,Cerrado; sin código del producto,"Automatización, SDK o cliente de API",PKG-072;PKG-073;PKG-074,Repositorios comprobados; el estado cerrado es de conocimiento general
+COM-033,ROUTER/SWITCH/FIREWALL,Huawei,VRP,Cerrado; sin código del producto,Modelos YANG,PKG-090,Repositorios comprobados; el estado cerrado es de conocimiento general
+COM-034,ROUTER/SWITCH/FIREWALL,Check Point,Quantum / Gaia,Cerrado; sin código del producto,"Automatización, SDK o cliente de API",PKG-075;PKG-076;PKG-077,Repositorios comprobados; el estado cerrado es de conocimiento general
+COM-035,ROUTER/SWITCH/FIREWALL,Sophos,Sophos Firewall (SFOS),Cerrado; partes GPL disponibles,"Partes GPL del firmware, SDK o cliente de API",PKG-126;PKG-164;PKG-165;PKG-166;PKG-167,Repositorios comprobados; el estado cerrado es de conocimiento general
+COM-036,ROUTER/SWITCH/FIREWALL,SonicWall,SonicOS,Cerrado; partes GPL disponibles,"Despliegue, Partes GPL del firmware",PKG-125;PKG-183,Repositorios comprobados; el estado cerrado es de conocimiento general
+COM-037,ROUTER/SWITCH/FIREWALL,WatchGuard,Firebox / Fireware,Cerrado; partes GPL disponibles,Partes GPL del firmware,PKG-127,Repositorios comprobados; el estado cerrado es de conocimiento general
+COM-038,ROUTER/SWITCH/FIREWALL,MikroTik,RouterOS,Cerrado; partes GPL disponibles,"Automatización, Partes GPL del firmware",PKG-130;PKG-121;PKG-128,Repositorios comprobados; el estado cerrado es de conocimiento general
+COM-039,ROUTER/SWITCH/FIREWALL,Ubiquiti,UniFi,Cerrado; sin código del producto,Automatización,PKG-133,Repositorios comprobados; el estado cerrado es de conocimiento general
+COM-040,ROUTER/SWITCH/FIREWALL,TP-Link / Omada,Omada / SafeStream / JetStream,Cerrado; partes GPL disponibles,Partes GPL del firmware,PKG-168;PKG-169;PKG-170;PKG-171;PKG-172;PKG-173;PKG-174;PKG-175;PKG-176;PKG-177;PKG-187,Repositorios comprobados; el estado cerrado es de conocimiento general

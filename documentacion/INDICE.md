@@ -1,0 +1,199 @@
+# Índice de documentación extraída
+
+Una carpeta por fuente descargada, con solo sus archivos de
+documentación (README, LICENSE, docs/, ...). El código completo
+quedó fuera a propósito: ver carpeta local `recoleccion/`.
+
+## Firmware (17)
+
+- **FW-001** Ubiquiti UniFi Gateway Max → ficha.md
+- **FW-002** Ubiquiti UniFi Gateway Lite → ficha.md
+- **FW-004** Ubiquiti Dream Machine → ficha.md
+- **FW-005** Ubiquiti Dream Machine Pro → ficha.md
+- **FW-007** Ubiquiti Dream Machine SE → ficha.md
+- **FW-009** Ubiquiti USW-Pro-HD-24-PoE → ficha.md
+- **FW-010** Ubiquiti USW-Pro-8-PoE → ficha.md
+- **FW-011** Ubiquiti USW-Aggregation → ficha.md
+- **FW-012** Ubiquiti USW-16-POE → ficha.md
+- **FW-013** Ubiquiti USW-Flex → ficha.md
+- **FW-014** Ubiquiti USW-Flex-XG → ficha.md
+- **FW-015** Ubiquiti USW-Pro-XG-24 → ficha.md
+- **FW-016** Ubiquiti USW-Industrial-DIN-8 → ficha.md
+- **FW-017** Ubiquiti USW-Pro-Aggregation → ficha.md
+- **FW-018** Ubiquiti US-L2-24-POE → ficha.md
+- **FW-019** Ubiquiti US-8 → ficha.md
+- **FW-020** Ubiquiti US-XG-6POE → ficha.md
+
+## Código y paquetes (171)
+
+- **PKG-001** 0xrawsec whids → CHANGELOG.md, LICENSE, README.md, doc/
+- **PKG-002** aquasecurity tracee → LICENSE, NOTICE, Readme.md, SECURITY.md, docs/
+- **PKG-003** Azure Azure-Sentinel → LICENSE, README.md, SECURITY.md
+- **PKG-004** bitdefender bddisasm → CHANGELOG.md, LICENSE, README.md, SECURITY.md, docs/
+- **PKG-005** bitdefender hvmi → LICENSE, README.md, SECURITY.md, docs/
+- **PKG-006** bitdefender napoca → LICENSE, readme.md
+- **PKG-007** cilium tetragon → AUTHORS, CODE_OF_CONDUCT.md, CONTRIBUTING.md, LICENSE, README.md, SECURITY.md, docs/
+- **PKG-008** Cisco-Talos clamav → CODE_OF_CONDUCT.md, COPYING.txt, ChangeLog.md, INSTALL-cross-linux-arm64.md, INSTALL-cross-windows-arm64.md, INSTALL.md, README.Docker.md, README.md, SECURITY.md, docs/
+- **PKG-009** ComodoSecurity openedr → CONTRIBUTING.md, LICENSE.md, README.md, docs/
+- **PKG-010** CrowdStrike falcon-helm → LICENSE, README.md, docs/
+- **PKG-011** CrowdStrike falcon-operator → CHANGELOG.md, LICENSE, README.md, docs/
+- **PKG-012** CrowdStrike falcon-scripts → LICENSE, README.md
+- **PKG-013** CrowdStrike falconpy → AUTHORS.md, CHANGELOG.md, CODE_OF_CONDUCT.md, CONTRIBUTING.md, LICENSE, README.md, SECURITY.md, docs/
+- **PKG-014** CrowdStrike gofalcon → CONTRIBUTING.md, LICENSE, README.md, SECURITY.md
+- **PKG-015** CrowdStrike psfalcon → CODE_OF_CONDUCT.md, CONTRIBUTING.md, LICENSE, README.md, SECURITY.md
+- **PKG-016** demisto content → CODE_OF_CONDUCT.md, CONTRIBUTING.md, Documentation/, LICENSE, README.md, docs/
+- **PKG-017** elastic beats → CHANGELOG-developer.asciidoc, CHANGELOG-developer.next.asciidoc, CHANGELOG.asciidoc, CODE_OF_CONDUCT.md, CONTRIBUTING.md, LICENSE.txt, NOTICE.txt, README.md, docs/
+- **PKG-018** elastic detection-rules → CONTRIBUTING.md, LICENSE.txt, NOTICE.txt, README.md, docs/
+- **PKG-019** elastic elastic-agent → CHANGELOG.asciidoc, CONTRIBUTING.md, LICENSE.txt, NOTICE-fips.txt, NOTICE.txt, README.md, docs/
+- **PKG-020** elastic endpoint-package → LICENSE.txt, NOTICE.txt, README.md, docs/
+- **PKG-021** elastic protections-artifacts → LICENSE.txt, README.md
+- **PKG-022** eset malware-ioc → LICENSE, README.adoc
+- **PKG-023** falcosecurity falco → CHANGELOG.md, COPYING, Contributing.md, LICENSE, README.md
+- **PKG-024** fleetdm fleet → CHANGELOG.md, CODE_OF_CONDUCT.md, LICENSE, README.md, SECURITY.md, docs/
+- **PKG-025** microsoft mdatp-xplat → CODE_OF_CONDUCT.md, LICENSE, README.md, SECURITY.md
+- **PKG-026** microsoft SysmonForLinux → CODE_OF_CONDUCT.md, CONTRIBUTING.md, INSTALL.md, LICENSE.txt, README.md, doc/, installer.c, installer.h
+- **PKG-027** opendxl opendxl-client-python → LICENSE, README, README.md, docs/
+- **PKG-028** opendxl opendxl-epo-client-python → LICENSE, README, README.md, doc/
+- **PKG-029** osquery osquery → CHANGELOG.md, CODE_OF_CONDUCT.md, CONTRIBUTING.md, LICENSE, LICENSE-Apache-2.0, LICENSE-GPL-2.0, README.md, SECURITY.md, docs/
+- **PKG-030** ossec ossec-hids → CHANGELOG.md, CONTRIBUTORS, INSTALL, LICENSE, README.md, SECURITY.md, doc/, install.sh
+- **PKG-031** PaloAltoNetworks cortex-xql-queries → CONTRIBUTING.md, LICENSE, README.md
+- **PKG-032** Sentinel-One helm-charts → README.md
+- **PKG-033** Sentinel-One purple-mcp → AUTHORS.md, CHANGELOG.md, CONTRIBUTING.md, LICENSE, README.md, SECURITY.md
+- **PKG-034** SigmaHQ sigma → CONTRIBUTING.md, LICENSE, README.md, Releases.md, documentation/
+- **PKG-035** sophos Sophos-Central-SIEM-Integration → CHANGELOG.md, LICENSE-2.0.txt, README.md
+- **PKG-036** Symantec threathunters → README.md
+- **PKG-037** trendmicro tm-v1-fs-python-sdk → CHANGELOG.md, CONTRIBUTING.md, LICENSE, NOTICE, README.md
+- **PKG-038** Velocidex velociraptor → CONTRIBUTING.md, LICENSE, README.md, docs/, security.md
+- **PKG-039** wazuh wazuh → CHANGELOG.md, CONTRIBUTORS, INSTALL, LICENSE, README.md, SECURITY.md, docs/, install.sh
+- **PKG-040** wazuh wazuh-agent → LICENSE, README.md, SECURITY.md, docs/
+- **PKG-042** wazuh wazuh-indexer → CHANGELOG.md, CODE_OF_CONDUCT.md, CONTRIBUTING.md, LICENSE.txt, NOTICE.txt, README.md, SECURITY.md, docs/
+- **PKG-043** activecm rita → CONTRIBUTING.md, LICENSE, README.md, docs/
+- **PKG-044** arkime arkime → CHANGELOG, CODE_OF_CONDUCT.md, CONTRIBUTING.md, LICENSE, NOTICE, README.md, SECURITY.md
+- **PKG-045** CiscoDevNet stealthwatch-enterprise-sample-scripts → CODE_OF_CONDUCT.md, CONTRIBUTING.md, LICENSE, README.md
+- **PKG-046** corelight terraform-aws-sensor → LICENSE, README.md, docs/, security_groups.tf
+- **PKG-047** corelight zeek-community-id → COPYING, LICENSE.md, README, README.md
+- **PKG-048** darktrace terraform-aws-vsensor → LICENSE, README.md, security_groups.tf
+- **PKG-049** ExtraHop code-examples → LICENSE, README.md
+- **PKG-050** ntop nDPI → CHANGELOG.md, CONTRIBUTING.md, COPYING, INSTALL, README.fuzzer.md, README.license.md, README.md, doc/
+- **PKG-051** ntop ntopng → CHANGELOG.md, CONTRIBUTING.md, COPYING, LICENSE, README.md, doc/
+- **PKG-052** OISF libhtp → AUTHORS, COPYING, ChangeLog, LICENSE, NOTICE, README, docs/
+- **PKG-053** OISF suricata → COPYING, ChangeLog, LICENSE, README.md, SECURITY.md, doc/
+- **PKG-054** OISF suricata-update → CHANGELOG.md, LICENSE, README.rst, doc/
+- **PKG-055** Security-Onion-Solutions securityonion → CONTRIBUTING.md, LICENSE, README.md, SECURITY.md
+- **PKG-056** snort3 libdaq → COPYING, ChangeLog-2.x, ChangeLog.md, LICENSE, README.md
+- **PKG-057** snort3 libml → README.md
+- **PKG-058** snort3 snort3 → COPYING, ChangeLog.md, LICENSE, README.md, doc/
+- **PKG-059** snort3 snort3 extra → COPYING, ChangeLog.md, LICENSE, README
+- **PKG-060** stamparm maltrail → CHANGELOG, LICENSE, README.md, SECURITY.md, docs/, install.ps1, install.sh
+- **PKG-061** vectranetworks vectra api tools → LICENSE.txt, README.md
+- **PKG-062** zeek package-manager → COPYING, README, README.rst, doc/
+- **PKG-063** zeek spicy → LICENSE, README.md, doc/
+- **PKG-064** zeek zeek → CODE_OF_CONDUCT.md, CONTRIBUTING.md, COPYING, COPYING-3rdparty, INSTALL, README, README.md, SECURITY.md, doc/
+- **PKG-065** ansible-collections cisco.asa → CHANGELOG.rst, LICENSE, README.md, docs/
+- **PKG-066** ansible-collections cisco.ios → CHANGELOG.rst, LICENSE, README.md, docs/
+- **PKG-067** ansible-collections cisco.nxos → CHANGELOG.rst, LICENSE, README.md, docs/
+- **PKG-068** arista-eosplus pyeapi → CHANGELOG.md, LICENSE, README.md, docs/
+- **PKG-069** aristanetworks avd → LICENSE, README.md, contributing.md, docs/
+- **PKG-070** aristanetworks EosSdk → LICENSE, README, README.md
+- **PKG-071** aristanetworks yang → LICENSE, README.md
+- **PKG-072** aruba aoscx-ansible-collection → CHANGELOG.rst, CONTRIBUTING.md, README.md, docs/
+- **PKG-073** aruba pyaoscx → CONTRIBUTING.md, License.md, README.md, docs/
+- **PKG-074** aruba terraform-provider-aoscx → LICENSE, README.md, docs/
+- **PKG-075** CheckPointSW CheckPointAnsibleMgmtCollection → CHANGELOG.rst, LICENSE, README.md
+- **PKG-076** CheckPointSW cp mgmt api python sdk → LICENSE, README.md
+- **PKG-077** CheckPointSW terraform-provider-checkpoint → CHANGELOG.md, LICENSE, README.md
+- **PKG-078** CiscoDevNet terraform-provider-aci → CHANGELOG.md, LICENSE, README.md, docs/
+- **PKG-079** CiscoDevNet terraform-provider-fmc → CHANGELOG.md, CODE_OF_CONDUCT.md, CONTRIBUTING.md, LICENSE, README.md, SECURITY.md, docs/
+- **PKG-080** CiscoDevNet terraform-provider-iosxe → CHANGELOG.md, CODE_OF_CONDUCT.md, CONTRIBUTING.md, LICENSE, README.md, SECURITY.md, docs/
+- **PKG-081** CiscoDevNet terraform-provider-nxos → CHANGELOG.md, CODE_OF_CONDUCT.md, CONTRIBUTING.md, LICENSE, README.md, SECURITY.md, docs/
+- **PKG-082** coreboot coreboot → AUTHORS, COPYING, Documentation/, README.md
+- **PKG-083** CumulusNetworks ifupdown2 → LICENSE, README.rst, docs/
+- **PKG-084** dentproject dentOS → LICENSE, README.md, docs/
+- **PKG-085** facebook fboss → CODE_OF_CONDUCT.md, CONTRIBUTING.md, LICENSE, README.md, docs/
+- **PKG-086** fortinet-ansible-dev ansible-galaxy-fortios-collection → CHANGELOG.rst, LICENSE, README.md
+- **PKG-087** fortinet fortigate-terraform-deploy → LICENSE, README.md
+- **PKG-088** fortinetdev terraform-provider-fortios → CHANGELOG.md, LICENSE, README.md
+- **PKG-089** FRRouting frr → COPYING, README.md, doc/
+- **PKG-090** Huawei yang → LICENSE, README.md
+- **PKG-091** Juniper ansible-junos-stdlib → LICENSE, README.md
+- **PKG-092** Juniper libxo → INSTALL.md, LICENSE, README.md, doc/
+- **PKG-093** Juniper py-junos-eznc → INSTALL-FEDORA-CENTOS.md, INSTALL-FREEBSD.md, INSTALL-OSX.md, INSTALL-RHEL.md, INSTALL-UBUNTU-DEBIAN.md, LICENSE, README.md, README.txt, SECURITY.md, docs/
+- **PKG-094** Juniper terraform-provider-junos-vsrx → LICENSE, README.md, docs/
+- **PKG-095** Juniper yang → LICENSE, README.md
+- **PKG-096** nokia 7x50 YangModels → LICENSE.md, README.md
+- **PKG-097** nokia pygnmi → LICENSE, LICENSE.md, README.md
+- **PKG-098** nokia srlinux-container-image → LICENSE, README.md
+- **PKG-099** nokia srlinux-yang-models → LICENSE, README.md
+- **PKG-100** opencomputeproject onie → CONTRIBUTING.md, COPYING, README.rst, TODO
+- **PKG-101** opencomputeproject OpenNetworkLinux → LICENSE, README.md, docs/
+- **PKG-102** opencomputeproject SAI → LICENSE.txt, README.md, doc/
+- **PKG-103** openconfig gnmi → CONTRIBUTING.md, LICENSE, README.md
+- **PKG-104** openconfig gnmic → LICENSE, README.md, docs/, install.sh
+- **PKG-105** openconfig public → CONTRIBUTING.md, LICENSE, README.md, doc/
+- **PKG-106** openwisp openwisp-controller → CONTRIBUTING.rst, LICENSE, README.rst, SECURITY.md, docs/
+- **PKG-107** openwrt luci → CONTRIBUTING.md, LICENSE, NOTICE, README.md, docs/
+- **PKG-108** openwrt openwrt → COPYING, README.md
+- **PKG-109** openwrt packages → CONTRIBUTING.md, LICENSE, README.md
+- **PKG-110** opnsense core → CONTRIBUTING.md, LICENSE, README.md, SECURITY.md
+- **PKG-111** opnsense plugins → CONTRIBUTING.md, LICENSE, README.md
+- **PKG-112** opnsense ports → CONTRIBUTING.md, README
+- **PKG-113** opnsense src → CONTRIBUTING.md, README.md
+- **PKG-114** opnsense tools → LICENSE, README.md
+- **PKG-115** PaloAltoNetworks pan-os-ansible → CHANGELOG.md, LICENSE, README.md, docs/
+- **PKG-116** PaloAltoNetworks pan-os-python → CONTRIBUTING.rst, LICENSE, README.md, README.rst, docs/
+- **PKG-117** PaloAltoNetworks terraform-provider-panos → LICENSE, README.md, docs/
+- **PKG-118** pfsense FreeBSD-ports → CONTRIBUTING.md, README
+- **PKG-120** pfsense pfsense → LICENSE, README.md
+- **PKG-121** robimarko routeros-GPL → LICENSE, README.md
+- **PKG-122** sonic-net sonic-buildimage → LICENSE, README.arm64_build_on_amd64.md, README.buildsystem.md, README.dpkg-cache.md, README.md, README.sbom.md, doc/, install_sonic.py
+- **PKG-123** sonic-net sonic-mgmt-framework → LICENSE, README.md
+- **PKG-124** sonic-net sonic-swss → LICENSE, README.md, doc/
+- **PKG-125** sonicwall sonicwall-nsv-azure-templates → README.md
+- **PKG-126** sophos sophos-firewall-sdk → LICENSE, README.md, docs/
+- **PKG-128** terraform-routeros terraform-provider-routeros → CHANGELOG.md, LICENSE.md, README.md, docs/
+- **PKG-129** tianocore edk2 → CONTRIBUTING.md, License-History.txt, License.txt, ReadMe.rst
+- **PKG-130** tikoci mikrotik-gpl → README.md
+- **PKG-131** trellix-enterprise ac3-threat-sightings → CHANGELOG.md, CODE_OF_CONDUCT.md, CONTRIBUTING.md, LICENSE, README.md
+- **PKG-132** u-boot u-boot → COPYING, README, doc/
+- **PKG-133** ubiquiti-community terraform-provider-unifi → CHANGELOG.md, CONTRIBUTING.md, LICENSE, README.md, docs/
+- **PKG-134** vyos vyos-1x → CONTRIBUTING.md, LICENSE, LICENSE.GPL, LICENSE.LGPL, README.md
+- **PKG-135** vyos vyos-build → CONTRIBUTING.md, LICENSE, LICENSE.artwork, README.md
+- **PKG-136** vyos vyos-documentation → CONTRIBUTING.md, README.md, docs/
+- **PKG-137** YangModels yang → README.md
+- **PKG-138** akamai cli-appsec → CHANGELOG.md, LICENSE.md, README.md, docs/
+- **PKG-139** akamai terraform-provider-akamai → CHANGELOG.md, LICENSE, README.md, docs/
+- **PKG-140** apache apisix → CHANGELOG.md, CODE_OF_CONDUCT.md, CONTRIBUTING.md, LICENSE, NOTICE, README.md, SECURITY.md, docs/
+- **PKG-141** aws-solutions aws-waf-security-automations → CHANGELOG.md, CODE_OF_CONDUCT.md, CONTRIBUTING.md, LICENSE.txt, NOTICE.txt, README.md, SECURITY.md
+- **PKG-142** barracudanetworks waf-automation → LICENSE, README.md
+- **PKG-143** bunkerity bunkerweb → CHANGELOG.md, LICENSE.md, README.md, docs/
+- **PKG-144** chaitin SafeLine → LICENSE.md, README.md, README_CN.md
+- **PKG-145** cloudflare cloudflare-python → CHANGELOG-v5.1.0.md, CHANGELOG.md, CONTRIBUTING.md, LICENSE, README.md, SECURITY.md, docs/
+- **PKG-146** cloudflare pingora → CHANGELOG.md, LICENSE, README.md, docs/
+- **PKG-147** cloudflare terraform-provider-cloudflare → CHANGELOG.md, CONTRIBUTING.md, LICENSE, README.md, SECURITY.md, docs/
+- **PKG-148** corazawaf coraza → CHANGELOG.md, CODE_OF_CONDUCT.md, CONTRIBUTING.md, LICENSE, README.md, SECURITY.md, docs/
+- **PKG-149** coreruleset coreruleset → CONTRIBUTING.md, CONTRIBUTORS.md, INSTALL.md, LICENSE, README.md, SECURITY.md, docs/
+- **PKG-150** crowdsecurity crowdsec → CONTRIBUTING.md, LICENSE, README.md, SECURITY.md
+- **PKG-151** F5Networks f5-ansible → COPYING, README.md, README.rst
+- **PKG-152** F5Networks f5-appsvcs-extension → CHANGELOG.md, LICENSE, README.md, docs/
+- **PKG-153** F5Networks f5-common-python → CONTRIBUTING.md, LICENSE, README.rst, docs/
+- **PKG-154** F5Networks terraform-provider-bigip → CHANGELOG.md, LICENSE, README.md, docs/
+- **PKG-155** fortinetdev terraform-provider-fortiweb → LICENSE, README.md
+- **PKG-156** imperva terraform-provider-incapsula → CHANGELOG.md, LICENSE, README.md
+- **PKG-157** Kong kong → CHANGELOG-OLD.md, CHANGELOG.md, CODE_OF_CONDUCT.md, CONTRIBUTING.md, LICENSE, README.md, SECURITY.md
+- **PKG-158** openappsec attachment → CODE_OF_CONDUCT.md, CONTRIBUTING.md, LICENSE, NOTICE, README.md
+- **PKG-159** openappsec openappsec → CODE_OF_CONDUCT.md, CONTRIBUTING.md, LICENSE, README.md, SECURITY.md
+- **PKG-160** owasp-modsecurity ModSecurity → AUTHORS, LICENSE, README.md, SECURITY.md, doc/
+- **PKG-161** owasp-modsecurity ModSecurity-nginx → AUTHORS, LICENSE, README.md, SECURITY.md
+- **PKG-162** tempesta-tech tempesta → LICENSE, README.md, doc/
+- **PKG-163** wargio naxsi → LICENSE, README.md, docs/
+- **PKG-168** TP-Link ER7206 GPL source → feeds/luci/modules/admin-full/luasrc/view/admin_uci/changelog.htm, feeds/luci/LICENSE, feeds/luci/applications/luci-pbx/COPYING, feeds/luci/applications/luci-pbx-voicemail/COPYING, feeds/luci/applications/luci-splash/README, feeds/luci/INSTALL, ...
+- **PKG-169** TP-Link TL-ER6020 GPL source → README, feeds/luci/applications/luci-pbx/COPYING, feeds/luci/applications/luci-splash/README, feeds/luci/applications/luci-pbx-voicemail/COPYING, feeds/luci/libs/nixio/README, feeds/luci/libs/nixio/NOTICE, ...
+- **PKG-170** TP-Link TL-R470T+ GPL source → dev_router_series/README, dev_router_series/feeds/luci/applications/luci-pbx/COPYING, dev_router_series/feeds/luci/applications/luci-splash/README, dev_router_series/feeds/luci/applications/luci-pbx-voicemail/COPYING, dev_router_series/feeds/luci/libs/nixio/README, dev_router_series/feeds/luci/libs/nixio/NOTICE, ...
+- **PKG-171** TP-Link TL-R480T+ GPL source → dev_router_series/README, dev_router_series/feeds/luci/applications/luci-pbx/COPYING, dev_router_series/feeds/luci/applications/luci-splash/README, dev_router_series/feeds/luci/applications/luci-pbx-voicemail/COPYING, dev_router_series/feeds/luci/libs/nixio/README, dev_router_series/feeds/luci/libs/nixio/NOTICE, ...
+- **PKG-172** TP-Link OC200/OC300 GPL source → ec_k/mv-openwrt-sdk/feeds/luci/modules/luci-mod-admin-full/luasrc/view/admin_uci/changelog.htm, ec_k/mv-openwrt-sdk/feeds/packages/net/iotivity/files/etc/iotivity/ReadMe.txt, ec_k/mv-sdk/mv-uboot/arch/arm/cpu/armv8/fsl-layerscape/doc/README.lsch2, ec_k/mv-sdk/mv-uboot/arch/arm/cpu/armv8/fsl-layerscape/doc/README.lsch3, ec_k/mv-sdk/mv-uboot/arch/arm/cpu/armv8/fsl-layerscape/doc/README.qspi, ec_k/mv-sdk/mv-uboot/arch/arm/cpu/armv8/fsl-layerscape/doc/README.soc, ...
+- **PKG-173** TP-Link T3700G-52TQ GPL source → linux-2.6.21/COPYING, linux-2.6.21/Documentation/pm.txt, linux-2.6.21/Documentation/debugging-modules.txt, linux-2.6.21/Documentation/robust-futex-ABI.txt, linux-2.6.21/Documentation/floppy.txt, linux-2.6.21/Documentation/cpusets.txt, ...
+- **PKG-174** TP-Link T2600G-28SQ GPL source → ldk/3.5.5/kernel/linux-3.6.5/fs/reiserfs/README, ldk/3.5.5/kernel/linux-3.6.5/fs/cramfs/README, ldk/3.5.5/kernel/linux-3.6.5/fs/qnx4/README, ldk/3.5.5/kernel/linux-3.6.5/fs/jffs2/LICENCE, ldk/3.5.5/kernel/linux-3.6.5/fs/jffs2/TODO, ldk/3.5.5/kernel/linux-3.6.5/fs/jffs2/security.c, ...
+- **PKG-175** TP-Link T2500G-10TS GPL source → readme.txt, ldk_realtek/realtek_v2.1.4/sdk/config/scripts/README.Menuconfig, ldk_realtek/realtek_v2.1.4/sdk/config/scripts/README.uClinux, ldk_realtek/realtek_v2.1.4/u-boot-2011.12/include/tplink/des/install.h, ldk_realtek/realtek_v2.1.4/u-boot-2011.12/doc/README.blackfin, ldk_realtek/realtek_v2.1.4/u-boot-2011.12/doc/README.mips, ...
+- **PKG-176** TP-Link T2500G-10MPS GPL source → ldk_realtek/realtek_v2.1.4/sdk/config/scripts/README.Menuconfig, ldk_realtek/realtek_v2.1.4/sdk/config/scripts/README.uClinux, ldk_realtek/realtek_v2.1.4/u-boot-2011.12/COPYING, ldk_realtek/realtek_v2.1.4/u-boot-2011.12/examples/standalone/README.smc91111_eeprom, ldk_realtek/realtek_v2.1.4/u-boot-2011.12/tools/imls/README, ldk_realtek/realtek_v2.1.4/u-boot-2011.12/tools/env/README, ...
+- **PKG-185** Snort Snort 3 community rules → LICENSE, AUTHORS
+- **PKG-186** OISF Suricata source tarball → rules/README.md, ChangeLog, plugins/napatech/README.md, plugins/pfring/README.md, rust/htp/README.md, rust/htp/LICENSE, ...

@@ -1,0 +1,3579 @@
+NOTICE: Please see https://arkime.com/faq#upgrading-arkime for upgrading info
+
+OpenSearch Versions:
+  * Arkime >= 5.7.0  supports 1.x, 2.x (2.19.0 broken) or 3.x
+  * Arkime >= 3.0.0  supports 1.x or 2.x
+
+Elasticsearch Versions:
+  * Arkime >= 5.7.0  supports ES >= 7.10.0, 8.x, or 9.x
+  * Arkime >= 4.0.0  supports ES >= 7.10.0 or 8.x, not 9.x or later
+  * Arkime >= 3.0.0  supports ES >= 7.10.0, not 8.x or later
+  * Moloch >= 2.7.0  supports ES >= 7.4.0, not 8.x or later
+  * Moloch >= 2.2.0  supports ES >= 6.8.0 or >= 7.1.0, not 8.x or later
+  * Moloch >= 2.0.0  supports ES >= 6.7.0 or >= 7.1.0, not 8.x or later
+  * Moloch >= 1.5.0  supports ES >= 5.5.0, 6.x, not 7.x or later
+  * Moloch >= 1.0.0  supports ES >= 5.5.0, 6.x (not prod tested, only for new installs), not 7.x or later
+  * Moloch >= 0.50.0 supports ES >= 5.5.0, not 6.x or later
+  * Moloch >= 0.18.1 supports ES 2.4.x, >= 5.3.1 not 6.x or later
+
+Node Versions:
+  * Arkime >= 6.0.0 requires NodeJS >= 22.15.0 or < 23
+  * Arkime >= 5.4.0 requires NodeJS >= 20.0.0 or < 21
+  * Arkime >= 5.0.2 requires NodeJS >= 18.15.0 or < 21
+  * Arkime >= 5.0.0 requires NodeJS >= 18.0.0 and < 19
+  * Arkime >= 4.2.0 requires NodeJS >= 16.0.0 and < 19
+  * Arkime >= 3.4.0 requires NodeJS >= 16.0.0 and < 17
+  * Arkime >= 3.0.0 requires NodeJS 14.x
+  * Moloch >= 2.4.0 requires NodeJS 12.x
+  * Moloch >= 2.0.0 requires NodeJS 10.x
+  * Moloch >= 1.6.0 requires NodeJS 8.x, 8.12 or later
+  * Moloch >= 1.0.0 requires NodeJS 8.x
+  * Moloch >= 0.20.0 requires NodeJS 6.x
+  * Moloch >= 0.18.1 requires NodeJS 4.x
+
+NOTICE: Restart wiseService before capture when upgrading
+NOTICE: Cross-cluster Shortcuts require you to not restart all your viewers at once after upgrading
+NOTICE: Create a parliament config file before upgrading (see https://arkime.com/settings#parliament and https://arkime.com/faq#how_do_i_upgrade_to_arkime_5)
+
+6.9.3 2026/12/10
+## Release
+  - #4489 docker.sh new --insecure-all, like --insecure but also passes --insecure to the command it starts
+  - #4489 Fix docker.sh --insecure after --wait-for-db waiting forever on a self-signed cert
+  - #4561 Node 22.24.0
+## All
+  - #4481 Fix oidc logout not returning to Arkime from the provider, leaving the Arkime session logged in
+  - #4517 Fix user-auto-create allowing reserved or url breaking userIds, like a system role or ..
+  - #4537 Fix MCP clients getting no tools when the user lacks the mcpUser or service role, only tool calls need them
+  - #4550 Fix a failed accessLogFile write, like on a full disk, exiting the service
+## Capture
+  - #4489 capture -o now accepts section.key=value instead of silently ignoring it
+  - #4476 Fix capture sometimes exiting before the last pcap file was finished, leaving its size and packet count missing from the files index
+  - #4476 Pcap files left empty by a failed write, usually from a full disk, are removed
+  - #4511 Fix the last packets of a zstd pcap file sometimes being lost and packets over 65535 bytes being captured with the wrong length
+  - #4547 Fix crafted traffic being able to use excessive CPU
+  - #4557 Fix capture exiting when a pcap-over-ip peer sends a link type it or a rule's bpf can't use, the connection is closed instead
+## Cont3xt
+  - #4538 Fix long Cont3xt searches through an MCP gateway being cut off, and a timed out one losing the results that had arrived
+## db.pl
+  - #4555 repair fixes the reindexed-v8 aliases the Elasticsearch upgrade assistant leaves, and a sequence index that is missing or blocks upgrading to Elasticsearch 9
+## ESProxy
+  - #4487 Fix a capture node being able to write sessions for other nodes through esProxy
+## Viewer
+  - #4478 Fix the remote node proxy sending some crafted requests to a different host
+  - #4500 Fix a crafted IPv6 in GTP packet hanging viewer when its session is viewed
+  - #4506 Fix a packet viewer can't decode, like a GRE keepalive, leaving hunts and packet downloads waiting forever
+  - #4506 Fix SPI View loading every field at once, they load one at a time again
+  - #4549, #4550 Fix viewer leaking an open file on every CyberChef request, and exiting when its CyberChef files are missing or corrupt (thanks @ofri-peretz)
+## WISE
+  - #4546, #4548 Fix a failed source download crashing or hanging wiseService, loading a partial file, or logging the source's api key (thanks @ofri-peretz)
+  - #4550 Fix threatq and threatstream leaking an open file on every reload
+
+6.9.2 2026/11/12
+## Breaking
+  - #4415 uploadCommand {CONFIG} is now the -c value as given, with .hiddenconfig or urlinfile:// the dropUser must be able to read that file
+  - #4415 capture -c file.hiddenconfig now reads the config location from that file like viewer does, instead of from the file without the suffix
+## Release
+  - #4448 Node 22.23.5
+## All
+  - #4402 Email and Slack notifier alerts escape < and >, and Teams alerts replace Markdown link brackets, so values in the alert text can't inject HTML, links or @mentions
+## Capture
+  - #4404 Fix "BIGGER than expected json" warnings and rare lost sessions when using GeoLite2 City and ASN
+  - #4405 Fix slow session lookups when packetThreads is even, each thread only used part of its session table
+  - #4423 Fix dontSaveBPFs, minPacketsSaveBPFs and rules file bpf: rules never matching with tpacketv3, bpf, netmap and tzsp readers, or after a rules file is reloaded (fixes #4421)
+## Cont3xt
+  - #4429 Improve link url escaping
+  - #4429 Fix link groups not displaying when a link uses a timeSnap date
+## db.pl
+  - #4398 Fix expire deleting the current weekly history index when viewer runs in a timezone east of UTC (thanks @jejex0)
+  - #4409 Fix RADIUS sessions with a NAS-Port above 2147483647 being rejected by OpenSearch/Elasticsearch, only sessions indices created after upgrading get the new mapping
+## Viewer
+  - #4415 PCAP upload no longer returns the upload command and its output, use --debug to log them
+  - #4429 Improve hunt display escaping
+  - #4429 Fix value action urls when the field value contains a $
+
+6.9.1 2026/10/22
+## Release
+  - #4373 Node 22.23.4
+## Capture
+  - #4376 Fix reading pcap from s3, sqs or http sometimes hanging
+
+6.9.0 2026/10/21
+## Breaking
+  - #4309 esProxy refuses to start if an esproxy-sensors entry has an empty pass or ip, or neither
+  - #4309 esProxy rejects query parameters that capture and viewer don't send, including extra parameters added to esBulkQuery
+  - #4338 WISE and Cont3xt Databricks connections now verify TLS certificates, set insecure=true in the databricks section to skip
+  - #4343 Viewers behind esProxy MUST use authMode=s2s
+  - #4345 esproxy-sensors entries without host are locked to the hostname the sensor first reported, set host if a sensor's hostname changes
+  - #4348 authMode=basic+header now only allows localhost until userAuthIps is set, the same as the other header modes
+  - #4350 Refuse to start if requiredAuthHeaderVal is set without requiredAuthHeader
+  - #4350 SNMPv3 notifiers with an unknown auth or privacy protocol, privacy without auth, or a key without its protocol now fail instead of sending unprotected traps
+## Release
+  - #4306 Fix docker.sh ignoring docker stop, capture now finishes writing its open pcap files (thanks @usmanTheCoder)
+  - #4313 Node 22.23.3
+  - #4316 Cyberchef 11.5.0
+## All
+  - #4352 Basic and digest auth no longer use the unmaintained passport-http module
+## Capture
+  - #4313 Fix TLS and QUIC SNI and JA4 sometimes missing when the Client Hello is split or retransmitted
+  - #4313 Fix HTTP/2 headers being wrong or missing on busy connections
+  - #4313 Fix the first HTTP/2 or WebSocket frames sent with a 101 upgrade response being skipped
+  - #4313 Fix UDP traffic on VXLAN, Geneve and GTP ports being dropped when it isn't tunneled traffic
+  - #4313 Fix a spoofed RST or FIN splitting a TCP session and hiding the rest of the traffic
+  - #4313 Fix DNS, HTTP, FTP, SIP, SMTP and STUN parsing stopping early or recording wrong values on unusual but valid traffic
+  - #4314 Fix DTLS and QUIC SNI and JA4 missing for fragmented DTLS Client Hellos and QUIC v2
+  - #4314 Fix SMB file names, shares and users missing for SMB on port 139 and for compound or chained commands
+  - #4314 Fix HTTP paths and tags missing for requests without a Host header, unusual paths, or plain HTTP through a CONNECT proxy
+  - #4314 Fix DNS queries with invalid punycode being dropped, SIP parsing stopping on long connections, and spoofed SCTP packets being parsed
+  - #4314 GRE that can't be decoded is now saved as a session when saveUnknownPackets includes ip:gre
+  - #4315 Fix WISE lookups being skipped for some sessions on busy sensors
+  - #4315 Fix pcap files being lost when S3 uploads back up, and S3 reading hanging on very long object keys
+  - #4315 The snf and netmap readers now apply the bpf setting
+  - #4315 Fix the Lua pattern_ismatch function being able to crash capture
+  - #4340 New _maxPackets rule op to override maxPackets for matching sessions
+  - #4347 Fix crafted DNS traffic being able to use excessive CPU and memory
+  - #4347 Fix WISE lookups on very busy sessions being able to crash capture
+  - #4347 Fix offline reading hanging after an empty pcap file
+  - #4347 Fix a crafted SQS message being able to crash capture
+  - #4347 Fix s3:// and sqs:// reading failing or crashing after AWS credentials rotate
+## Cont3xt
+  - #4300 Fix some indicators that aren't domains being sent to domain integrations
+  - #4328 Fix requests and large integration settings that could crash Cont3xt
+  - #4348 Results from a user's own integration keys or host are no longer shared with other users
+  - #4348 Fix URL searches sending more than the domain to domain integrations
+  - #4348 Fix saving integration settings undoing an admin disabling the user or removing roles
+  - #4348 New urlapi integration to look up indicators in your own JSON api, see https://arkime.com/settings#cont3xt-urlapi
+  - #4350 Fix searches never finishing or being left out of history when an integration doesn't answer, new searchTimeout setting (default 2m)
+  - #4350 Fix long searches or tags being left out of history, searches allow at most 50 tags
+## db.pl
+  - #4312 Fix users-update --removeRole usersAdmin not removing usersAdmin
+  - #4312 Fix initorupgrade erasing everything when OpenSearch/Elasticsearch returns an error
+  - #4312 backup, export and users-export files are now only readable by the owner
+  - #4312 expire/rotate now reject an invalid <num> or --history instead of deleting indices
+## ESProxy
+  - #4300 Fix a capture node being able to make Elasticsearch requests esProxy should block
+  - #4309 Fix a capture node being able to read and change other indices through esProxy
+  - #4309 Fix some viewer and capture requests being wrongly rejected by esProxy
+  - #4342 Fix more ways a capture node could get around esProxy, new optional host setting in esproxy-sensors
+  - #4330 Rejected bulk and POST request bodies are now only logged with --debug, rejected bulk logs name the failing command (thanks @rht-jbittner)
+  - #4343 Fix a capture node being able to read user hashed passwords, TOTP secrets and Cont3xt keys through esProxy
+  - #4345 Fix more ways a capture node could read other nodes' data or change sessions, fields and stats through esProxy
+  - #4352 Fix a capture node being able to read or hunt other hosts' sessions and write history entries through esProxy
+  - #4362 Fix esProxy to only allow valid files search queries
+## Parliament
+  - #4325 Fix a monitored cluster being able to hang or slow down Parliament
+  - #4325 Fix issue search and the dashboard failing for some node names
+## Viewer
+  - #4300 Fix users with a time limit being able to search outside of it
+  - #4300 Fix Connections CSV export not quoting values
+  - #4315 Fix viewing packets or uncompressed bodies from some sessions using excessive memory
+  - #4324 Transferring a periodic query to another user now disables it and clears its edit roles
+  - #4329 Fix requests that could crash or hang the viewer
+  - #4329 Fix crafted session ids being able to read data outside of the sessions indices
+  - #4329 Fix another way users with a time limit could search outside of it
+  - #4329 Fix the hunt session limit being bypassable
+  - #4329 Fix role assigners being able to create a circular role
+  - #4327 Fix a capture node being able to run code in the viewer or browser through custom-views field labels
+  - #4335 Fix History not logging searches with a very long time range
+  - #4341 Fix unique values returning an empty list instead of an error when the search fails
+  - #4342 Fix captured traffic and some requests being able to hang or crash the viewer
+  - #4342 Fix users being able to search outside their time limit or use notifiers not shared with them
+  - #4342 Fix some requests not being recorded in History
+  - #4345 Fix a capture node being able to make pcap expiry delete files outside the pcap directories
+  - #4345 Fix a capture node being able to break the field list or stats pages for every viewer
+  - #4350 Fix MCP header auth changing a user's roles from request headers when authMode isn't a header mode
+  - #4350 Fix /mcp accepting form posts, so another web site can't make MCP calls as a logged in user
+  - #4350 Fix periodic query alerts including unsanitized tags
+  - #4350 Fix a notifier listed more than once on a periodic query or hunt sending duplicate alerts
+  - #4351 Fix a crafted search expression being able to hang the viewer, malformed number ranges are now rejected
+  - #4359 Fix session detail not encoding some fields in links
+## WISE
+  - #4300 Fix a lookup request being able to crash wiseService
+  - #4338 urlapi sources support insecure=true to skip TLS certificate verification
+
+6.8.0 2026/09/30
+## Breaking
+  - #4233 Settings that restrict access or bound a resource are now checked when the config loads, and a bad value
+          stops the service instead of being silently ignored. The startup error names the setting and what it expected.
+          Checked: userAuthIps, mcpAllowedIps, mcpMaxQueryDays, authJwtClockSkew, uploadFileSizeLimit, maxSessionsQueried,
+          elasticsearch, usersElasticsearch, cont3xt itypes, and the wise excludeIPs, onlyIPs and reversedns ips.
+  - #4233 A list setting entry containing a space is no longer silently dropped, and a yaml key with no value now means unset
+  - #4283 mcpEnabled with the default header mcpAuthMode now requires userNameHeader, and requiredAuthHeader now requires requiredAuthHeaderVal, otherwise the service refuses to start
+  - #4283 Form login no longer accepts the username and password in the url query string
+## Release
+  - #4260 Add esproxy to docker.sh (thanks @rht-jbittner)
+  - #4270 CyberChef 11.4.0
+## All
+  - #4215 Fix email searches, periodic queries and cont3xt history deletes ignoring permissions that come from a role instead of the user (thanks @Juwon1405)
+  - #4233 Fix a malformed userAuthIps or mcpAllowedIps entry allowing every source ip, and an empty userAuthIps denying every request
+  - #4233 Fix an expired JWT still verifying, and the mcp query window, upload size and session query limits being ignored, when the setting was not a number
+  - #4233 Fix a /0 CIDR matching a single address in excludeIPs/onlyIPs and the wise and cont3xt ip sources
+  - #4259 MCP tool results now include a link that opens the same query in the viewer or cont3xt web ui, built from arkimeWebURL
+  - #4283 Two-factor authentication can only be set up by the user themselves
+  - #4283 Fix a user's search restrictions briefly not applying while their roles update at login
+## Capture
+  - #4217 Fix HTTP/2 sessions leaving http.uri empty, only http.uri.path was filled in
+  - #4223 Fix JA4 being wrong when the TLS/DTLS client hello has GREASE values in the signature algorithms extension
+  - #4271 Fix JA4 reading an ALPN value past the ALPN list length in a malformed client hello, it is now 00 like other JA4 implementations
+  - #4224 Add ssdp parser
+  - #4224 Add dhcp.yiaddr, the server assigned address from OFFER/ACK, and dhcp.paramReqList, the parameter request list
+  - #4224 Add DNS PTR and SRV answer parsing
+  - #4284 Fix a crafted CAMEL (TCAP) packet hanging a packet thread forever
+  - #4284 Fix IPv4 fragments never being reassembled when the last fragment arrived first
+  - #4284 Fix pcap filenames, S3 keys and WISE field definitions being written unescaped into Elasticsearch requests, which could add or change documents and broke --skip/--reprocess for some filenames
+  - #4284 Fix SQS messages being able to point capture's signed S3 requests at another host or bucket, and S3 keys with special characters failing to load
+  - #4284 Fix crashes from a _closeNow rule matching while a session was being saved, a WISE field definition with an unknown field and no db:, and a fields entry with no type
+## Cont3xt
+  - #4265 The MCP search tool now answers with the overview for each indicator instead of every integration's raw data, which could be far more than an assistant can read at once.
+          Ask for detail=full to get the raw data, and use cont3xt_integration_search to pull one integration.
+  - #4265 Add mcpMaxResultBytes, a cap on the size of an MCP tool result; entries over it are dropped and marked omitted rather than truncated silently
+  - #4265 Add mcpDefaultView, the view an MCP search uses when the assistant doesn't pick one
+  - #4265 MCP searches can now record tags in the cont3xt history, and web ui links carry them
+  - #4228 Update the Censys integration to the new Censys Platform API; it now needs a personal access token instead of an api id and secret
+  - #4229 Replace the BGPView integration with RIPEstat, BGPView shut down in November 2025
+  - Remove the PassiveTotal integration, the API was retired by Microsoft
+## ESProxy
+  - #4264 Fix a sensor being able to reach any Elasticsearch API through esProxy by percent-encoding a ? or # in the url
+## Parliament
+  - #4283 Fix crashing on a notifier with a mixed case type or a non text field value
+## Viewer
+  - #4216 Fix multi viewer hanging or failing queries when one cluster is down or unhealthy (thanks @Juwon1405)
+  - #4222 Fix session PCAP/CSV export success toast showing "[object Object]"
+  - #4241 Fix the entire session pcap download ignoring the user's forced expression on segments
+  - #4262 Fix session queries not enforcing a timeLimit that comes only from a role instead of the user
+  - #4263 Fix users with hidePcap or disablePcapDownload still being able to view packets through CyberChef
+  - #4283 Fix pivot and click to search values from captured traffic being able to change the rest of the search
+## WISE
+  - Remove the PassiveTotal source, the API was retired by Microsoft
+  - #4283 Fix saving the config from the web ui being able to add settings that weren't edited
+  - #4285 urlapi sources can use {valueBase64} and {valueBase64Url} in the url for apis that want the value base64 encoded
+
+6.7.0 2026/08/19
+## Release
+  - #4166 Node 22.23.2
+  - #4196 Cyberchef 11.3.0
+## All
+  - #4128 Add changePasswordSecret.js to re-encrypt all users' passwords and cont3xt keys after changing the passwordSecret
+  - #4134 Fix a cleared (null) user permission being treated as a denial instead of falling back to the roles' value
+  - #4183 Add !role search filter on the Users tab to list users that don't have a matching role
+  - #4194 Add Microsoft Teams notifier (uses Power Automate Workflows webhooks)
+  - #4202 Exit at startup when a header authMode has no userNameHeader instead of failing every request
+  - #4206 Fix changePasswordSecret.js sometimes accepting a wrong old passwordSecret for a user, re-encrypting their password from garbage instead of leaving them alone
+## Capture
+  - #4120 Fix offline pcap runs (-r/-R) loading the stopped-sessions state file
+  - #4121 Fix DNS HTTPS/SVCB records dropping a valid trailing zero-length SvcParam
+  - #4121 Fix diameter parser not unregistering when its reassembly buffer overflowed
+  - #4126 Add --sorted option to process offline pcap directories in alphabetical order
+  - #4143 Fix an over-long request URL (from a remote S3/SQS object key or IMDS role name) exiting capture instead of dropping the single request
+  - #4143 Fix SCTP in-order reassembly not bounding queued fragments, letting a stream of begin-without-end fragments grow memory unbounded
+  - #4143 Fix IPv4 fragment reassembly not recognizing the last fragment when it carried a DF or reserved flag bit, which could skip reassembly
+  - #4143 Fix the SQS reader holding a credentials pointer across its poll loop that could be freed after a credential refresh
+  - #4143 Fix a malformed or unreachable WISE server killing capture; WISE responses are now logged and skipped instead of exiting
+  - #4143 Fix a remote HTTP response's Content-Length pre-allocating up to 2GB; the response buffer now grows as data arrives
+  - #4149 Add 24 new magicMode=basic matches, including ELF, Mach-O, java class, wasm, OLE, lnk, 7z, zstd, sqlite and pcap
+  - #4149 Fix magicMode=basic returning audio/x-wav for every RIFF body, webp and avi are now identified correctly
+  - #4150 Add autoGenerateId=sequential, a lock free per thread session id generator that is much faster on session heavy traffic
+  - #4153 override-ips asn: values are now matched anchored, /^AS\d+ .+/; a value with anything before the AS number used to be accepted and silently recorded with AS number 0, and is now rejected
+  - #4153 Fix DTLS ja4 being computed over a truncated string when a ClientHello had many extensions or signature algorithms
+  - #4153 Fix TLS/DTLS ClientHello parsing desyncing when the cipher suites length was odd, which could hide the SNI and give a wrong ja3/ja4
+  - #4178 Add tcp.synValidated and tcp.synAckValidated fields recording whether each side of the TCP handshake was sequence-validated, and tcp.srcISNCnt counting distinct client ISNs seen (thanks @jeffreygolden)
+  - #4187 Fix crash when redefining the type of a builtin field via wise or custom-fields
+  - #4188 Add wiseRequestTimeout setting, default 30 seconds, so a stuck wiseService doesn't delay capture shutdown for minutes
+  - #4207 Fix pcap-over-IP counting a 65536 byte packet as corrupt instead of reporting it as too large
+  - #4207 Fix snapLen allowing 65536, one more than capture can represent, which recorded a max size packet as zero length
+  - #4207 Fix tunneled ethernet frames more than 2048 bytes into a packet recording the wrong src/dst MACs
+  - #4207 Fix the add-file and add-dir commands leaking memory, and possibly crashing, when given a bad --op
+  - #4207 Fix a memory leak writing pcap to S3 when the endpoint repeats an ETag header
+## Cont3xt/Viewer
+  - #4190 Cont3xt URLHaus and MalwareBazaar integrations now require an API key (free at https://auth.abuse.ch/)
+  - #4190 Fix Cont3xt URLHaus and MalwareBazaar rendering an empty card by adding their missing card fields (thanks @m-jingu)
+  - #4134 Add an MCP server at POST /mcp for viewer and cont3xt, off by default, enable with mcpEnabled.
+  - #4134 Add mcpUser role, required per user on top of the service role to use /mcp; superAdmin includes it, arkimeAdmin does not
+  - #4208 /mcp using a header auth mode now only allows localhost until mcpAllowedIps is set, the same as userAuthIps does for the rest of the site
+## db.pl
+  - #4127 Add reindex-sessions2 command to reindex sessions2 indices into sessions3, renaming flat fields to the ECS nested layout
+  - #4134 Add db.pl users-update command to bulk add/remove roles and set/unset fields on users matching a userId glob,
+          eg db.pl <host:port> users-update '*' --addRole mcpUser --dryrun
+  - #4162 Add initorupgrade/initorupgradenoprompt command to init a fresh cluster or upgrade an existing one,
+          whichever applies, pair with --ifneeded to no-op when already current
+  - #4208 Fix rm and mv acting on more than the named pcap file, a name with a wildcard or a space could remove the wrong files, and only the first 10 matches were ever handled
+  - #4208 Fix mv failing on pcap filenames that contain a quote or a backslash
+  - #4208 Fix expire deleting shrunk daily session indices a day early
+  - #4208 Fix expire --segments not also raising the --segmentsmin default, which force merged indices that didn't need it
+  - #4208 Fix import and restore reporting success when OpenSearch/Elasticsearch had rejected every document
+  - #4208 Fix restore ignoring the cont3xt indices that backup saves
+  - #4208 Fix add-missing and sync-files adding another node's files when a node name contains a '.', or exiting when it contains a '['
+  - #4208 Fix the es-adduser and es-passwd commands showing the password as it is typed
+  - #4208 Fix upgrade only checking the first 1000 capture nodes are stopped, and disable-users only looking at the first 1000 users
+## Cont3xt
+  - #4204 Fix cont3xt exiting when asked for an integration named after a built-in javascript property
+  - #4204 Fix cont3xt exiting on every link group fetch after invalid settings were saved; general and integration settings are now validated and report a real save failure
+  - #4204 Searching a single integration is now recorded in history, the same as a full search
+  - #4204 Add maxBulkIndicators, default 500, limiting how many indicators one search can query at once
+  - #4204 Fix history paging, sorting and search parameters not being validated for all database backends
+  - #4204 Fix an error while running a search exiting cont3xt instead of being logged
+## Viewer
+  - #4080 Add dbAdmin role that grants Elasticsearch/OpenSearch admin access; the esAdminUsers setting is now deprecated and will be removed in Arkime 7
+  - #4081 Let the dbAdmin role use the ES stats action menus (index, shard, and task operations); the ES indices menu now only requires removeEnabled for deleting an index, matching the backend
+  - #4120 Fix error responses crashing with an unhandled rejection when a session API handler passed an Error object to res.end
+  - #4120 Fix addTagsList/removeTagsList completion callback not being reliably called
+  - #4120 Hunts now fetch only the packet-related session fields instead of all fields, speeding up hunts on sessions with many fields
+  - #4134 Add mcpMaxQueryDays limiting how much time an MCP query may span, in days, default 7, -1 for no limit
+  - #4160 Add dbTimestamp field to search on when a session was written to the database (@timestamp); session detail shows it after the stop time
+  - #4160 Fix date expression values ending in a timezone abbreviation (2026/07/27 09:33:05 UTC) generating an Invalid date ES query
+  - #4163 Add Packet Portal (experimental), a second viewer-to-viewer transport where a NAT'd sensor viewer dials out to a central viewer, which then sends its normal node-to-node requests (pcap, hunts, crons, proxying) back over that link; see packetPortal* settings
+  - #4172 Fix Download Entire PCAP failing on sensors behind esProxy; the rootId session search is now allowed through esProxy, and a failed search returns a 500 instead of an unhandled rejection
+  - #4203 Fix scrubbing pcap on a session held by a remote node exiting the viewer
+  - #4203 Fix a repeated query parameter (order, startTime, stopTime) never answering
+## WISE
+  - #4205 Fix intel files downloaded to /tmp being written through, or loaded from, a symlink or a file owned by another user
+  - #4205 Fix looked up values being able to inject into threatstream api requests, splunk searches, and redis key templates
+  - #4205 Fix threatstream sqlite3 mode failing on an itype name containing a quote
+  - #4205 Fix wiseService exiting on a valueactions or fieldactions file that has a section header in it
+  - #4205 Fix wiseService exiting on a csv url source whose rows are shorter than the key column
+  - #4205 Fix wiseService exiting on unexpected threatstream, threatq or alienvault data; a load that finds nothing now keeps the previous data
+  - #4205 Fix virustotal, opendns and passivetotal never looking a value up again when the service returned no result for it
+  - #4205 Fix isepxgrid returning nothing for the length of its session cache refresh
+  - #4205 Fix a phpipam url containing a quote breaking every right click action in viewer
+  - #4205 Fix the config UI erroring instead of rejecting a section named after a javascript property
+
+6.6.0 2026/07/09
+## Breaking
+  - #4072 WISE reversedns now returns resolved names that match none of the stripDomains entries in
+          full (as documented) instead of silently dropping them
+  - #4073 The cont3xt Arkime integration searchDays setting now searches that many days instead of 7x that many.
+           Existing configs that relied on the wider window must increase searchDays to keep the previous range.
+  - #4073 The cont3xt redis integration now substitutes 'domain' (not 'domainip') for %type% in keyTemplate on domain lookups.
+          Deployments that stored domain data under the old 'domainip' key must re-key it as 'domain'.
+## Release
+  - #4066 Node 22.23.1
+  - #4056 Add Fedora 44 builds
+  - #4102 FreeBSD 14 builds use 14.4
+## All
+  - #4065 Fix OIDC login not preserving the redirect URL's query parameters (thanks @yanover)
+  - #4072 Fix header/OIDC auth requests hanging when a dynamic role update fails
+  - #4074 Harden user-auto-create/user-role-mappings expressions to run in strict mode
+  - #4079 Fix relative time +1M (month) and @M snapping being silently ignored; lowercase m still means minutes
+  - #4089 Consolidate header auth non-localhost host security warning across viewer/cont3xt/parliament/wiseService
+  - #4093 Fix page load failing with a 500 in OIDC mode when the issuer has no end_session_endpoint
+  - #4093 Fix user-role-mappings changes not taking effect until the next request; granted roles now apply and revoked roles stop working on the same request
+  - #4102 Fix concurrent requests during the first roles-cache population getting an undefined roles list
+  - #4102 Fix users CSV export header using comma-space separators while data rows use commas
+## Capture
+  - #4054 Fix GRE keepalive packets adding bogus 00:00:00:00:00:00 MACs
+  - #4055 Fix DNS memory leak when parsing malformed answers
+  - #4068 Add some missing http methods to parser
+  - #4074 Fix Geneve packets with protocol type 0 adding bogus 00:00:00:00:00:00 MACs
+  - #4074 Fix pcap-over-IP client reader not connecting to IPv6 endpoints
+  - #4078 Fix radiotap headers >= 256 bytes parsing at the wrong offset (it_len read as 8-bit instead of 16-bit)
+  - #4078 Fix Linux cooked (SLL) VLAN frames misdispatching non-IP payloads to IP and not recording the VLAN id
+  - #4078 Classify Control4 SDDP as sddp instead of mislabeling it ssdp
+  - #4079 Fix CAMEL recording the TCAP invokeID as a bogus operation code, and ENIP CIP class extraction failing on routed request paths with a port segment
+  - #4089 Fix netmap reader out-of-bounds ring index when netmapThreads doesn't evenly divide the interface's RX ring count
+  - #4089 Fix file reader silently stopping on EINTR instead of retrying
+  - #4089 Fix directory monitor leaking watch state when a watched directory is deleted
+  - #4090 Add new zeekintel plugin that can read Zeek intel framework files and tag/annotate sessions whose ips, hosts, urls, emails or hashes match a loaded indicator
+  - #4091 Fix ICMPv6 home-agent-reply (type 145) community-id not matching other tools or the reverse direction
+  - #4091 Fix IKEv2 parsing issues
+  - #4091 Fix MQTT parser PUBLISH issues
+  - #4091 Fix s3:// directory listing silently dropping pages after the first when the bucket needs continuation requests
+  - #4091 Rename misspelled protocol classifier stream-ihscp to steam-ihscp (Steam In-Home Streaming Control Protocol)
+  - #4093 Fix tagger and zeekintel plugins potentially cross-matching IPv4 and IPv6 entries whose leading bits coincide; IPv4 entries are now stored v4-mapped in the shared tree
+  - #4095 Fix python packet callbacks crashing capture when the callback returns a non-int (e.g. None)
+  - #4095 Fix s3:// reader dropping the X-Amz-Security-Token header with s3PathAccessStyle, breaking STS/IAM temporary credentials
+  - #4095 Fix pcap-over-IP treating nanosecond pcap timestamps as microseconds
+  - #4095 Fix tpacketv3 fanout ids overflowing into the fanout mode with multiple interfaces and a large tpacketv3ClusterId
+  - #4095 Fix ARKIME_ env vars whose value contains __ creating garbage config sections
+  - #4095 Fix lua plugin crashing at startup when luaFiles is present but empty
+  - #4095 Fix lua tcpflags.fin/tcpflags.urg session gets returning nil, and a Lua registry leak on every completed HttpService request
+  - #4097 Fix session-command processing throttle never engaging when the packet queue is 75% full
+  - #4097 Fix s3:// directory listing stopping early when a listing page contains no pcap files
+  - #4097 Fix ARP and NBNS session-detail IP clicks/exports building nonexistent ip.arp/ip.nbns expressions
+  - #4097 Fix cert:certificate-authority testing the cRLSign keyUsage bit instead of keyCertSign, and keyUsage being ignored when subjectAltName precedes it
+  - #4097 Fix HTTP CONNECT tunnels hashing server tunnel bytes into http.md5/sha256 and never releasing the http parser
+  - #4097 Fix RDP parser silently desyncing when the reassembly buffer overflows (now tagged rdp:frame-too-long)
+  - #4097 Fix S7comm reading fields from the next buffered TPKT frame when COTP/S7 lengths are bogus
+  - #4097 Fix SCTP reassembly corrupting messages when fragments of different streams interleave
+  - #4098 Fix M2UA Protocol Data 2 messages including the length-indicator octet in the MTP3 payload, corrupting decoded SS7 fields
+  - #4098 Fix MQTT parser desyncing on messages too large for the reassembly buffer (now tagged mqtt:message-too-long)
+  - #4098 Fix NBNS only parsing the first packet in each direction of a session
+  - #4098 Fix synchrophasor CFG-3 frames misparsing PMU names after the first (digital channel name count and PHSCALE size)
+  - #4098 Fix ospf.msgType exact searches failing because the field was declared lowercase but stores mixed-case values
+  - #4098 Fix tagger plugin not removing IPv4 ip entries when a tagger file is reloaded or removed
+  - #4098 Fix session detail issues: RADIUS missing Msg Type/NAS IPs/NAS Port fields, SIP User-Agent menus building a nonexistent sip.useragent expression, and cert JA4x_r row layout
+  - #4098 Fix lua sample smb.lua FSCTL and Find subcommand names never matching
+  - #4100 Fix draft-v6 M3UA Protocol Data (tags 2/3) being parsed with the RFC 4666 structured layout instead of as raw MTP3
+  - #4100 Fix M2UA/M3UA associations captured from the ASP handshake never being classified, and control messages unregistering the parser
+  - #4100 Fix SNMP recording a bogus GetResponse type for non-PDU content, and version-2u sessions being tagged snmp with no fields
+  - #4100 Fix SSH hassh being computed over bytes of the following record when a KEXINIT name-list length is corrupt
+  - #4100 Fix synchrophasor parser silently desyncing when the reassembly buffer overflows (now tagged synchrophasor:frame-too-long)
+  - #4100 Fix WebSocket text/close frames spanning TCP segments losing their sample/code/reason, and continuation frames after an interleaved Ping losing text samples
+  - #4100 Fix JA3/JA3S edge cases: truncated server extension header injected a fake extension into JA3S, and empty/all-GREASE extension or curve lists suppressed JA3 entirely
+  - #4100 Fix Modbus recording a bogus exception code from truncated exception frames, and mislabeling requests/responses when the server is the session initiator
+  - #4100 Fix modbus/dnp3/enip parsers silently desyncing when the reassembly buffer overflows (now tagged frame-too-long)
+  - #4100 Fix M2UA/M3UA associations carrying multiple service indicators (e.g. ISUP + SCCP) only parsing the first one
+  - #4100 Fix MQTT PUBLISH messages with topics too large to buffer being tagged mqtt:bad-publish instead of mqtt:message-too-long
+  - #4100 Fix Oracle TNS connect strings of 256 bytes or more never being classified
+  - #4100 Fix SIP over TCP not classifying sessions opening with OPTIONS, and PUBLISH requests not recording a method
+  - #4100 Fix padded RADIUS datagrams never being classified, and a malformed attribute dropping all attributes after it
+  - #4100 Fix netflow plugin exporting per-thread flow sequence numbers, which collectors saw as massive loss/duplication, and reject SNMP ifIndex settings over 65535 (16-bit on the wire)
+  - #4100 Fix wise plugin lookups too large for the request buffer being silently truncated off the wire request, and inflight counter races
+  - #4100 Fix kafka plugin only using the first bootstrap server of a semicolon-separated kafkaBootstrapServers list
+  - #4100 Fix writer-s3 building corrupt CompleteMultipartUpload requests after a failed part upload (now aborts the upload), leaking queued buffers forever when multipart init fails, and capture exiting when a periodic credential refresh fails
+  - #4100 Fix lua plugin HTTP MESSAGE_BEGIN callback only firing for the first message per direction on keep-alive connections
+  - #4104 Fix tagger plugin crashing when an ES poll hit has no _id, and a memory leak when a hit has no md5
+  - #4107 Fix python per-session parsers (register_parser/register_parser_buf) crashing capture when the callback is freed at session end without a Python thread state
+  - #4107 Fix pcap-over-IP server exiting when a client sends truncated or oversized packet records; now skips the packet or closes just that connection
+  - #4107 Fix http:// and https:// scheme reader dropping the URL query string (breaking pre-signed S3 style links) and silently ignoring HTTP error responses
+  - #4107 Fix unknown-ether session ids reading past the end of short packets (e.g. truncated Frame Relay)
+  - #4107 Fix IPv6 headers past offset 2047 (deep encapsulation) recording wrong session addresses; now treated as corrupt like IPv4
+  - #4107 Add awsUseTokenForMetadata option to use IMDSv2 when fetching AWS credentials from the metadata service
+## Capture/Viewer
+  - #4054 Add mpacket link layer support
+## Cont3xt
+  - #4073 Fix search and single-integration refresh hanging when an integration errors or returns no data
+  - #4073 Fix integration cacheTimeout values specified in milliseconds being treated as seconds (1000x too long); short-TTL integrations like DNS now expire on time
+  - #4073 Fix csv/json integrations sometimes failing to load JSON feeds over http/elasticsearch/opensearch
+  - #4073 Fix ClickHouse integration being broken (wrong search method name and unawaited result parsing)
+  - #4093 Fix cont3xt crash with a malformed custom overview field, and custom overview join separators being rejected
+  - #4093 Fix searches hanging when an invalid IP (e.g. 300.1.2.3) is the only indicator queried
+  - #4093 Fix ipqs array fields not displaying comma-joined, the virustotal hash scans table never rendering, and the wise integration ignoring wiseURL
+  - #4102 Fix DNS integration decoding the CAA critical flag as decimal instead of hex
+  - #4102 Fix builtwith/greynoise/redis integrations silently swallowing errors (bad key, rate limit, outages) as no data; they now log
+  - #4102 Fix db errors without ES metadata throwing inside index-creation error handlers
+## db.pl
+  - #4102 Fix ARKIME__prefix/ARKIME_default__prefix env prefixes not being normalized like --prefix (missing trailing _)
+  - #4102 Fix info command counting old-prefix history indices but excluding their docs/bytes from Histories
+## Multies
+  - #4092 Fix plaintext user:pass elasticsearchBasicAuth never working, and passwords containing a colon being truncated
+## Parliament
+  - #4102 Fix parliament upgrade polluting the shared settings defaults, which broke restoring default settings until restart
+  - #4102 Fix issue cleanup sometimes removing an extra unrelated issue in the same pass
+  - #4102 Fix noPackets tracking not resetting when a node recovers, so a later dip alerted immediately instead of waiting noPacketsLength
+## Viewer
+  - #4063 Fix CSV formula injection in the summary CSV export by neutralizing cells starting with = + - @
+  - #4071 Fix negative numbers being rejected in expressions
+  - #4076 Fix raw packet search hunts hanging when a session's PCAP is missing or unreadable
+  - #4079 Fix /api/upload storing the upload to disk before authorization
+  - #4079 Fix /api/esindices/:index/shrink leaving the index read-only when shard relocation stalls
+  - #4092 Fix periodic queries silently processing at most 1000 sessions per run
+  - #4092 Fix hunts stalling instead of skipping the session when a failed session can't be fetched on retry
+  - #4092 Fix GRE packets with the routing bit set being misparsed in the viewer pcap decoder
+  - #4093 Fix SPI Graph fileand rows showing node-level data instead of per-file data
+  - #4094 Fix history not recording the view name and expression used for a search since views moved to their own index
+  - #4094 Fix viewer pcap decoder issues: radiotap headers >= 256 bytes, NFLOG reading garbage offsets when no payload found, and SLL2 always decoding as IPv4
+  - #4094 Fix raw packet search hunts matching bytes in pcap record headers when searching both directions
+  - #4094 Fix multies GET _search crashing when one cluster returns an error
+  - #4094 Fix map data still being computed when map=false is sent with facets
+  - #4096 Speed up the Connections and SPIView pages when there are 1000s of fields by lazily rendering field menus/categories and batching SPIView show/hide-all toggling
+  - #4098 Fix hunts configured with multiple notifiers only notifying the first one
+  - #4098 Fix stats gathering polluting the shared nodes-stats cache with a bogus timestamp pseudo-node that showed up as an extra ES node
+  - #4098 Fix viewer pcap decoder GTP inner packet byte positions being off by 8 (UDP header not counted)
+  - #4098 Fix expression list values with multiple escaped commas or backslashes only unescaping the first one
+  - #4098 Fix IP field Add Exists menu items building queries with the database field name instead of the expression
+  - #4098 Fix session detail Src/Dst payload preview not replacing unprintable characters
+  - #4098 Fix PCAP retrieval with the writer-s3 plugin hanging queued readers forever when the S3 object is gone
+  - #4101 Fix s3ExpireDays never expiring anything in the writer-s3 plugin
+  - #4102 Fix pcap scrub silently skipping packets larger than 5000 bytes (jumbo frames / large snaplen)
+  - #4102 Fix pcap scrub on short-header pcap files leaving the first 10 payload bytes unscrubbed
+  - #4102 Fix session packets requests with an unknown decode option hanging forever; they now return a 400
+  - #4102 Fix a session packets error when an SMTP MIME header continuation line lands on a packet chunk boundary
+  - #4102 Fix multiviewer sessions refresh dropping each cluster's index prefix, so prefixed clusters were never refreshed
+  - #4103 Time picker displays YYYY/MM/DD HH:mm:ss again instead of the browser locale format, allows typing/pasting dates, and adds a date picker button
+  - #4104 Fix PCAP retrieval with the writer-s3 plugin hanging queued readers forever when block decompression fails
+  - #4104 Fix writer-s3 PCAP retrieval of multi-file sessions with pre-compression file records computing bogus byte ranges
+  - #4105 Fix time picker inputs showing local wall clock time in UTC mode; typed/pasted times are now interpreted in the displayed timezone and may include a timezone suffix (UTC, EDT, America/Chicago, +02:00)
+  - #4106 Fix payload8 UTF8/Hex fields: the sessions column and info field showed the UTF8 label with the hex value, and clicking the value built a broken payload8.*.utf8 expression
+  - #4108 Fix receive endoint S2S auth bypass via browser session - fully validate auth token (path/user/date/method)
+  - #4110 Fix S2S receive-session requests failing on form/oidc auth with "Failed to serialize user into session"
+## WISE
+  - #4072 Fix /get stalling the entire query batch until a timeout when a single source errors
+  - #4072 Fix urlapi source failing every lookup (double JSON parse) and reporting 404 misses as errors
+  - #4072 Fix databricks periodic mode never running the initial query and crashing on refresh
+  - #4072 Fix caching md5/sha256 results without contentType, and crashes on repeated hashes params and on viewing an empty redisfile source
+  - #4092 Fix threatstream zip mode not working
+  - #4092 Fix virustotal v2 issues
+  - #4092 Fix opendns content category field being labeled Security instead of Content
+  - #4093 Fix opendns, passivetotal, and virustotal queries hanging forever when an upstream request fails
+  - #4093 Fix wiseService crashing when a watched file source file is deleted
+  - #4093 Fix isepxgrid serving stale identities for up to cacheAgeMin and disconnects deleting a reassigned IP's newer session
+  - #4093 Fix elasticsearch source registering anyway after logging that required settings are missing
+  - #4094 Fix fieldactions/valueactions crashing wiseService when the watched file is deleted, and redis/elasticsearch content with a section header failing to load
+  - #4094 Fix databricks and splunk sources loading anyway when required settings are missing
+  - #4102 Fix isepxgrid showing a duplicate cacheAgeMin field in the config UI
+  - #4102 Fix taggerUpload.pl corrupting keys from CRLF files and building invalid JSON when data contains quotes or backslashes
+
+6.5.0 2026/06/15
+## Breaking
+  - #4005 userAuthIps is now correctly matched against the real connecting peer address.
+          Deployments behind a proxy must ensure the proxy's own address is
+          covered by userAuthIps when authTrustProxy is used.
+## Release
+  - #4004 Fix Ubuntu 26.04 builds having the incorrect dependencies
+## All
+  - #4030 Fix hidePcap/hideFiles/hideStats/disablePcapDownload failing open for users with the permission inherited from multiple roles
+  - #4031 Fix CSV formula injection in session, connection, and user CSV exports by neutralizing cells starting with = + - @
+## Capture
+  - #3996 Added missing ntlm.detail.jade for NTLM session detail rendering
+  - #3996 Added opcua parser (OPC UA Binary) with opcua.endpointUrl, opcua.securityPolicyUri and SenderCertificate parsing
+  - #3997 Added IPFIX and sFlow v5 classifiers for flow telemetry visibility
+  - #3997 Added DCERPC interface labels for AD CS (MS-WCCE/ICPR), PrintNightmare (MS-RPRN/MS-PAR), DfsCoerce, ShadowCoerce, WMI, BackupKey (BKRP), EventLog6, DFS-R (FRS2), and IObjectExporter
+  - #3998 Identify AD CS web enrollment over HTTP (ESC8) as protocols adcs-web/adcs-ndes/adcs-cep/adcs-ces based on URL path
+  - #3998 Identify RPC-over-HTTP (Outlook Anywhere / RPC Proxy) as protocol rpc-over-http via RPC_IN_DATA/RPC_OUT_DATA verb classifiers
+  - #3998 Identify WinRM / WS-Management (PowerShell Remoting, evil-winrm, WEF) as protocol winrm via POST /wsman
+  - #3999 Add DCERPC labels (even, mapi, iwbemlevel1login, msrp, dnsserver) and fix IRemUnknown/IRemUnknown2/ISystemActivator/ioxidresolver mislabels
+  - #4008 Extract arp.ip / arp.mac / arp.oui / arp.opcode from ARP packets
+  - #4010 Fix crash on startup when rootPlugins is set
+  - #4013 Add entropy plugin to calculate the Shannon entropy of the TCP/UDP data bytes per direction, with entropyChunkSize and entropyMaxUniqueValues options
+  - #4015 Initial napatech reader implementation (thanks @waynieack)
+  - #4019 Fix TCP flow split into two sessions when a reordered original SYN (arriving after FIN/RST, e.g. across multiple capture interfaces/reader threads) was mistaken for a port reuse
+  - #4021 Fix hunts and PCAP retrieval stalling with the writer-s3 plugin when a session's file is missing
+  - #4023 Fix TLS parser dropping the server hello/certificate  when the entire client direction was processed before the server's ServerHello
+  - #4024 Fix ESP sessions labeled with reverse direction
+  - #4024 Fix DNS/TLS templates
+  - #4024 Fix TCP/SCTP reassembly failure on U32 wrap in some cases
+  - #4024 Fix HTTP DELETE request Host/Cookie/Authorization headers being treated as response headers
+  - #4024 Fix SMTP Q-encoded header and AUTH decoding
+  - #4025 Fix HTTP request/response header mislabeling on reversed-direction sessions
+  - #4025 Fix S7comm function code 0x00 mislabeled as "Setup communication" (now "CPU services")
+  - #4025 Fix CAMEL/CAP operation code table to match 3GPP TS 29.078
+  - #4025 Fix DNS EDNS(0) extended RCODE (BADVERS..BADCOOKIE) not being decoded
+  - #4025 Fix TLS certificate enrichment crash when a cert has no extra fields
+  - #4025 Fix NetBIOS name decoding for embedded spaces, compressed names, and authority records
+  - #4026 Fix [packet-drop-ips] section in the main config file never being loaded (only packetDropIpsFiles worked)
+  - #4026 Fix IPv6 DSCP extraction using only the top 4 bits of the traffic class
+  - #4026 Fix rules file field modifier (contains/head/tail) on one field incorrectly applying to later fields in the same rule
+  - #4027 Fix wrong packetPos when reading truncated captures with readTruncatedPackets set
+  - #4030 Fix MQTT multi-topic UNSUBSCRIBE only extracting the first topic
+  - #4030 Fix SCTP reassembly losing messages after out-of-order delivery, causing spurious incomplete-sctp
+  - #4030 Fix SMB2 TREE_CONNECT share name not decoded for SMB2-only sessions
+  - #4030 Fix max-free-percent/max-free-bytes pcapDir selection lagging by one file
+## Cont3xt
+  - #3999 Fix logoutUrl when logoutUrlMethod=GET
+## Parliament
+  - #4028 Harden parliament against malicious Arkime clusters
+## Viewer
+  - #3994 Fix SPIView all not allowed error message
+  - #4007 Add sanitized {ORIGINALNAME} uploadCommand variable as a safe alternative to {INSECURE-ORIGINALNAME}
+  - #4018 Added support for preauth and postauth endpoint registration to plugins
+  - #4027 Fix viewer crash when /api/sessions/csv with ids fails to build the query
+  - #4027 Fix malformed TOTP codes causing a request error instead of being treated as invalid
+  - #4031 Fix potential stored XSS in session detail
+  - #4031 Fix stored XSS in hunt search string
+## Wise
+  - #3999 Mark phpipam appCode/password and fieldactions/valueactions url fields as secret so they are redacted in /config/get
+  - #3999 Add /api/user endpoint and hide save/import/create-source UI controls from non-wiseAdmin users
+
+6.4.0 2026/05/20
+## Breaking
+  - #3967 All header* auth modes (header, header-jwt, headerOnly, header+digest, header+basic) now
+          default userAuthIps to localhost-only when not explicitly configured
+  - #3982 docker.sh: TLS verification is now enforced by default for Elasticsearch/OpenSearch
+          connections, use `--insecure` to skip verification
+  - #3983 multies now defaults `multiESHost` to `127.0.0.1` instead of binding to all interfaces.
+## Release
+  - #3941 Move to using curl instead of wget everywhere and now depend on curl package
+  - #3975 Node 22.22.3
+## All
+  - #3951 Fix UTF-8 mojibake in user names auto-created via header auth (e.g. behind Caddy/oauth2-proxy)
+## Capture
+  - #3954 Add trimEthernetPadding option to strip Ethernet padding/FCS so saved pcap and byte counts match the on-wire IP length
+  - #3957 Even when not writing packets still save new sessions midway
+  - #3958 Add stateDir config option (default /tmp) for capture state files (drophash, stoppedsessions)
+  - #3958 State files now opened with O_NOFOLLOW to prevent symlink attacks
+  - #3958 PCAP files now opened with O_NOFOLLOW to prevent symlink attacks
+  - #3962 Improved websocket parser; adds websocket.* fields and websocketTextSampleCnt config option
+  - #3963 Improved mDNS parsing: handle aggregated queries, unsolicited responses, and flags
+  - DNS TXT records now capture multiple items
+  - #3965 Add diameter.resultCode field (AVP 268) for 4G/5G core auth/error tracking
+  - #3965 Add dnp3.funcName and s7comm.funcName decoded ICS function-code names
+  - #3965 Add mqtt.connackCode for CONNACK return/reason codes
+  - #3965 Add snmp.engineId and snmp.secLevel SNMPv3 fields
+  - #3966 Add enip parser
+  - #3969 Include up to 12 bytes of UDP payload in the packet dedup hash so RTP and
+          other UDP traffic with identical headers is no longer over-deduplicated
+  - #3970 Added full OpenVPN classifier/parser
+  - #3972 Improved STUN/TURN parser: extract XOR-PEER-ADDRESS, more methods, and stun.attributes field
+  - #3973 Improved OSPF parser: per-(src,dst) sessions and ospf.msgType/routerId/areaId fields, tag weak auth
+  - #3977 Improved RADIUS parser: extract radius.msgType, radius.nasIp, and radius.nasPort
+  - #3978 New FTP parser: detect multi-line 220- banners and add ftp.banner, ftp.command,
+          ftp.filename, ftp.responseCode fields; tag ftp:password when PASS is seen
+  - #3985 Add shared NTLMSSP decoder with ntlm.* fields, wired into SMB, HTTP, LDAP, DCE-RPC, SMTP, IMAP, POP3, and TDS parsers
+  - #3985 Add new POP3 parser that captures USER name and NTLM auth blobs
+  - #3988 Fix command-socket `--notify` without `--flush` crashing capture
+  - #3988 Fix crash when using rules with bpfs and different DLTs without using `--flush`
+## Multies
+  - #3983 Support optional HTTP Basic auth via the new `multiESBasicAuth` setting
+## WISE
+  - #3968 Improve JSON Array Parsing: shortcut paths now expand arrays at any
+          intermediate position, not just the final value
+
+6.3.1 2026/05/04
+## Capture
+  - #3940 Fix ISAKMP parser on UDP/4500 (NAT-T) misparsed ESP packets without the non-ESP marker
+## Viewer
+  - #3942 Fix hiding packets when we shouldn't
+
+6.3.0 2026/05/04
+## BREAKING
+  - #3911 ArkimeParserBuf_t.buf is now a heap-allocated pointer (uint8_t *buf[2]).
+          You must use pb->bufSize[which] instead of sizeof(pb->buf[which])
+## All
+  - #3920 Log more information on role failures
+## Capture
+  - #3910 Corrupt UDP packets could have invalid byte counts
+  - #3910 TCP DNS packets might not be parsed correctly depending on segmentation
+  - #3911, #3913 TCP sequence wrapping tests and improvements
+  - #3912 Fix IKEv2 encryption/hash parsing
+  - #3913 Fix WISE plugin skipping fields after array-typed fields
+  - #3913 Fix S3 listing deadlock when bucket/prefix is empty
+  - #3914 Fix ASN.1 OID decoding of first arc per X.690
+  - #3916 Improved NTP and IS-IS parsing
+  - #3917 Improved LUA ip handling
+  - #3917 Add DHCPv6 relay parsing
+  - #3917 Improved SMB parsing of share/filename
+  - #3917 Improved SNMP GetBulkRequest parsing
+  - #3917 Extract VNI from GENEVE tunnels
+  - #3918 scheme http no longer requires a port (defaults to 80/443)
+  - #3918 fix SNMP sessions showing up as LDAP too
+  - #3919 Remove ftp protocol if we are sure smtp
+  - #3923 Packets with more than 8 VLANs marked as corrupt
+  - #3923 UDP packets enforce length correctly
+  - #3924, #3930 Remove trailing slash from wiseURL
+  - #3927 Cap IMAP/SMTP/HTTP Header buffer lengths
+  - #3932 Skip byte-based UDP classifiers on UDP/53 to avoid DNS false-matches
+  - #3933 Reassemble TLS ClientHello across multiple QUIC Initial packets
+  - #3935 Validate QUIC packet lengths
+## Cont3xt
+  - #3928 Threatstream: ignore per-user host override unless user/key also per-user
+  - #3928 csvjson: add 60s timeout and 1GB content/body limits on remote feed loads
+## Viewer
+  - #3898 show error msg in spiview when All selected but not allowed
+  - #3906 add copy button to History Elasticsearch Query section
+  - #3908 fix download entire pcap missing filename
+  - #3921 Fix Cap Restart graph markers, Session Detail labels slider
+          width, Field Actions dropdown, Stats Shrink Index,
+          and shortcut ($) autocomplete in search expression
+  - #3928 Cap /api/sessions/summary length parameter at 1000
+  - #3931 Remove last manualQuery option which wasn't implemented
+  - #3934 Fix not handling sessions correctly with no PCAP
+
+6.2.0 2026/04/20
+## BREAKING
+  - #3874 The user-auto-create and user-role-mappings sections now limit what 
+          loop and exception Javascript can be used for security.
+  - #3881 Command sockets now chmod(0660) and removes Other access.
+## Release
+  - #3864 CyberChef 10.23.0
+  - #3870 docker.sh supports generic --db with help examples
+## All
+  - #3831 New TOTP support for wise config instead of code - requires db.pl upgrade
+  - #3865 Add syslog notifier
+  - #3866 Add snmp notifier
+  - #3888 Can now use - for password with addUser.js to get prompted
+## Capture
+  - #3871 Packets with more than 10 ip/ethernet headers are now marked as corrupt
+  - #3896 Improve MQTT parsing and tests
+## Capture/Viewer
+  - #3833 New simpleDEKEncoding setting which controls how the DEK is encrypted
+  - #3857 Fix scheme pcapNG not handling large files (thanks @wegman12)
+## db.pl
+  - #3860 Add --compression option
+## Viewer
+  - #3842 Add internationalized aria-labels
+  - #3863 Add per-cluster serverSecret in S2S auth for multicluster pcap retrieval
+  - #3878 Add JWT decoding support for header auth mode
+  - #3877 Add ESIndices codec column
+  - #3891 Improve tcp reassembly display when packets are retransmitted
+
+6.1.1 2026/04/06
+## BREAKING
+  - #3812 The user-auto-create and user-role-mappings sections now limit what Javascript 
+          can be used for security.
+## Release
+  - #3834 Node 22.22.2
+## All
+  - #3812 Validate javascript expression in user-auto-create and user-role-mappings
+  - #3835 Fix reverse proxy being unhappy with no params after a ? in urls
+## Capture
+  - #3813 Add ECE, CWR, and AE TCP flag support
+  - #3818 Improve scheduling http requests with libcurl (thanks @swannman)
+  - #3829 Add ADB (Android Debug Bridge) parser (thanks @h0wdee)
+  - #3836 Fix bacnet false positives on dns ports
+  - #3843 Improve JSON encoding of UTF8 strings
+  - #3841 command socket add-file/dir now supports notify on complete
+          (--notify) and new file-status command (thanks @wegman12)
+  - #3847 Fix crash when parsing malformed packets
+  - #3855 Fix --copy not working in command socket mode (thanks @wegman12)
+## Multies
+  - #3830 Show cluster when using multies
+## Viewer
+  - #3826 Handle ip frag pcap display better
+
+6.1.0 2026/03/18
+## BREAKING
+  - #3782 Previous redis user databases will be ignored
+  - #3786 Dedup packets now include VLAN/VNI by default, set dedupVlanVni=false to disable
+  - #3792 The setting uploadFileSizeLimit now defaults to 2G instead of unlimited
+  - #3792 Link group urls in cont3xt must start with http(s):// now
+  - #3794 Previously the bpf filter setting was reversed for scheme, pcapoverip, and tzsp readers
+  - #3802 Cluster urls in parliament must start with http or / now
+## All
+  - #3782 sqlite support added for user database and cont3xt/parliament databases
+  - #3782 many fixes for lmdb and redis database implementation
+  - #3782 now regression test sqlite/lmdb/redis databases during builds
+  - #3804 New user-auto-create section to replace userAutoCreateTmpl setting
+  - #3805 Add pt-BR i18n strings
+## Capture
+  - #3786, #3797 add VLAN/VNI deduplication support (thanks @waynieack)
+  - #3790 fix VLAN parsing for Type III ERSPAN (thanks @waynieack)
+  - #3794 Fixed bpf filter setting reversed for scheme, pcapoverip, and tzsp readers
+  - #3803 Fix tcap parsing loop
+## ES Proxy
+  - #3789 Add AWS SigV4 signing support for managed OpenSearch (thanks @Kurlee)
+## Parliament
+  - #3788 Fix abort when parliament file not set
+## Viewer
+  - #3781 Most server errors are now localized
+  - #3785 views/shareables/shortcuts can now live in sqlite instead of ES
+  - #3796 Fix value-actions not working (thanks @waynieack)
+  - #3807 Only show "Only Data Nodes" on EsNodes Stats tab
+## WISE
+  - #3801 Add phpIPAM WISE source (thanks @waynieack)
+  - #3806 Add Cisco ISE pxGrid WISE source (thanks @waynieack)
+
+6.0.1 2026/03/09
+## All
+  - #3768 https://[::1] automatically sets insecure now
+## Capture
+  - #3760 Fix scheme mode not ignoring empty bpf setting
+  - #3762 Fix auto loading of .lua parsers not always working
+  - #3774 Fix GRE Enhanced v1 (PPTP) header parsing and added proper PPP framing support
+  - #3774 Add simple OpenVPN classifier
+  - #3774 Add simple Omron-FINS classifier
+  - #3774 Add ENIP parser
+  - #3774 Don't be so strict with BACnet parsing
+  - #3778 add simple rdpudp classifier
+  - #3778 add simple gtp control classifier
+## Cont3xt
+  - #3756 Fix overview raw editing not working well
+## Viewer
+  - #3766 Fix ips starting with :: being treated as ports
+
+6.0.0 2026/03/02
+## All
+  - #3747 New /api/appversion API
+## ESProxy
+  - #3750 - fix httpsAgent race condition with client certificates
+## Viewer
+  - #3742 ArkimeTables support i18n
+  - #3743 Consistent expression parser error messages
+
+6.0.0-rc4 2026/02/23
+## Release
+  - #3718 Build for Ubuntu 26.04
+  - #3726 docker.sh supports --wait-for-db option
+## Viewer
+  - #3728 support expression autocomplete more places
+## Capture
+  - #3724 fix ja4plus plugin to match rust implementation for edge cases
+  - #3731 fix crash on quit when freeing http zstrm data structures
+  - #3731 fix dedup increase message having incorrect values
+  - #3731 performance improvements with dedup and arkime_memcasestr
+  - #3739 disablePython defaults to true now
+
+6.0.0-rc3 2026/02/17
+## Capture
+  - #3699 writer-s3 always uses 0xffff for snapLen now
+  - #3699 writer-s3 fix gzip memory leak
+  - #3702 support redis:// for config
+  - #3706 Don't close stdin after using "-" for filename
+  - #3706 Cert UTCTime/GneralizedTime offset parsing fixes
+  - #3706 Fix rules _dropBySession not working consistently
+  - #3709 Fix scheme mode only queueing up to two files for later
+  - #3710 Fix SCTP chunk alignment, add maxSctpOutOfOrderPackets setting and check
+  - #3711 Fix SCTP databytes
+  - #3711 Fix SCTP protoid should be 32 bits
+
+6.0.0-rc2 2026/02/10
+## BREAKING
+  - #3677 arkime_packet_log now treats logEveryXPackets as a minimum rather
+          than an exact interval, and only prints TCP info
+## Contrib
+  - #3637 increased max tzsp-forwarder packet to 64000
+  - #3674 added new netflow2arkime.pl script
+## Capture
+  - #3630 tds7 protocol support
+  - #3637 Initial bacnet protocol support
+  - #3638 NTP protocol improvements
+  - #3640 Initial isakmp protocol support
+  - #3642 Initial tftp protocol support
+  - #3643 Improved rdp parser
+  - #3644 Improved snmp parser
+  - #3645 Improved mqtt parser
+  - #3651 Added basic sip parser
+  - #3652 Added basic stun parser
+  - #3653, #3666 Improve krb5 parser
+  - #3654 Added turn support to stun parser
+  - #3655 Handle different quic salts for draft23, draft29, v2
+  - #3655 More ssdp keywords
+  - #3656 Parse udp facebook quic
+  - #3657 Added classifiers for: plex-gdm, samsung-smartview, whatsapp, ubiquiti-ubnt, xid 
+  - #3659 Added classifier for nbds and parser for nbns
+  - #3660 Added basic ptp parser
+  - #3661 Added isakmp cert decoding
+  - #3663 Added dcerpc parsing
+  - #3668 Added basic dnp3 parsing
+  - #3670 Added basic wireguard classifier
+  - #3672 Added some telcom protocols: m3ua, sccp, tcap, camel, diameter
+  - #3676 Added basic imap parser
+  - #3677 Align structures and remove unimportant atomic counts to help when
+          using large number of packetThreads
+  - #3678 Added classifier: gearman, esio; parser: pana
+  - #3681 Added synchrophasor parser
+  - #3682 Added s7comm parser
+  - #3686 Added websocket detection
+  - #3687 Added c122 parser
+
+6.0.0-rc1 2026/01/26
+## BREAKING
+  - #3138 settings parseSMTP & parseSMB removed, use disableParsers instead
+  - #3138 plugins must end with a supported extension, e.g. .so, .lua, .py
+  - #3138 setting luaFiles now defaults to no files
+  - #3212 with capture --scheme is now the default, use --libpcap for previous behaviour
+  - #3281 Remove Ubuntu 20.04 builds
+  - #3293 db.pl now requires a leading http:// or https:// in OpenSearch/Elasticsearch URLs
+  - #3306 WISE now requires webBasePath to be set if you use a non-default base path — set it in Arkime 5 before upgrading
+  - #3422 Cont3xt ThreatFox integration now requires an API key (free at https://auth.abuse.ch/)
+  - #3427 Capture now adds the first VLAN tag back to packets when saving to disk. This may affect existing BPF filters — 
+          set tpacketv3OldVlan=true to disable.
+  - #3468 Digest/Form users who haven't changed their password since Dec 2019
+          will not be able to log in. A userAdmin can reset their passwords.
+  - #3473 dnsOutputAnswers defaults to TRUE now
+  - #3488 When talking to remote viewers, only viewUrl is used now — webBasePath is no longer used
+  - #3492 Viewer now expires PCAPs even if pcapDir is not set, defaulting to
+          /opt/arkime/raw. Previously, PCAPs were not expired when pcapDir was unset.
+  - #3552 Users now inherit the 7 extra permissions from their Roles unless
+          explicitly overridden
+  - #3583 Fixed: IPv4 sessions with identical src and dst IP addresses may have
+          had an incorrect community_id. Old sessions will retain the incorrect value.
+  - #3591 The geoLite2Country setting now looks for a City database file first by default
+  - #3601 The unkEthernet/unkIpProtocol plugins are removed. The saveUnknownPackets
+          setting now saves unknown/corrupt packets as real Arkime sessions.
+## Release
+  - Node 22.22.0
+  - #3342 Container based on Debian 13 now
+  - Container includes geoipupdate
+  - docker.sh supports --ilm and --ism options
+  - #3502 FreeBSD builds
+  - #3518 easybutton defaults to --nothirdparty now
+## All
+  - Migrated to Vue3!! (misc PRs)
+  - Remove Webpack tech debt (misc PRs)
+  - #3286 support oidc end_session endpoint and token if logoutUrl not set,
+          new logoutUrlMethod setting
+  - #3306 eslint upgraded to v9
+  - #3364 eslint vue files and enforce recommended rules
+  - #3468 remove support for old password storage
+  - #3476 new authJwsAlgorithm setting, defaults to RS256
+  - #3552 Users now inherit the 7 extra permissions from their Roles unless explicitly overridden.
+## Capture
+  - #3138 lua plugin now autoloads *.lua scripts in parsers directory
+          if lua plugin is used
+  - #3208 vlan id is now stored in order seen
+  - #3268 New python support, *.py scripts in parsers directory auto loaded
+          use disablePython=true to disable
+  - #3357 Basic SCTP support
+  - #3375 For WISE/Rules fields that are lower/upper case, capture updates string
+  - #3427 Add first vlan back to packet in AFPacket mode
+  - #3460 DNS compress pointer chaining max increased to 10
+  - #3461 New DHCP Session linking
+  - #3473 dnsOutputAnswers defaults to TRUE now
+  - #3479 Per thread compression to ES should help with busy capture
+  - #3481 ArkimePacket free list, should help with memory fragmentation on busy capture
+  - #3494 Update field friendlyNames in db if they don't match capture
+  - #3501 Added reader-bpf 
+  - #3517 Netmap FreeBSD support
+  - #3547 Fix erspan vlan truncating at 7 bits instead of 12 bits
+  - #3566 fix the sessions length being off by 1ms sometimes
+  - #3583 Fix community_id for v4 sessions with same src/dst port sorting
+  - #3591 The geoLite2Country setting now looks for a City database file first by default
+  - #3618 Fix S3 scheme prefix handling
+  - #3618 Fix S3 scheme not process over 1000 S3 items
+  - #3620 Simple DNS RRSIG/DS/NSEC parsing
+  - #3622 Added disableIp4Defrag setting
+  - #3623 Initial ES-IS protocol support
+  - #3624 saveUnknownPackets supports common strings
+## Capture/Viewer
+  - #3197 new sessionsStarted and sessionsPresent in files tab
+  - #3210 new vlan.dot1q and vlan.dot1ad expressions
+  - #3308 City and Region from MMDB
+  - #3434 SCTP protoId
+  - #3463 Added dhcp.classId
+  - #3464 Added id for dhcpv6
+  - #3465 Added dhcp.requestIp
+  - #3566 New packetRange field to support spanning timeline display
+  - #3601 Save corrupt and unknown sessions as real Arkime sessions based on saveUnknownPackets
+## Viewer
+  - #3326 BIG search expression
+  - #3343 Basic internationalization support
+          (most translations contributed by Cursor using Claude 4 Sonnet)
+  - #3341 Check files index mapping on start
+  - #3366 Sankey diagram on SPI Graph page
+  - #3374 Allow multiviewer to change password if usersElasticsearch is set
+  - #3376 multiviewer logs history for only clusters selected
+  - #3399 Now track ES node ids in dstats so on Shards tab we can show
+          which node is missing for node_left. ES should do this for us!
+  - #3423 Periodic Queries and Hunts can now notify on multiple notifiers
+  - #3439 multiviewer config now supports defaultCluster setting
+  - #3474 support 15 and 30 minute query time ranges
+  - #3488 only use viewUrl for remote URL
+  - #3492,#3536 default pcapDir to /opt/arkime/raw
+  - #3495 Speed improvements for add/removing tags and exporting CSV
+  - #3497 Process pcap files in blocks for speed improvements
+  - #3498 Optimize pcap ressembly memory usage for speed improvements
+  - #3522 Can set max scrolls and display current scrolls
+  - #3528 IP OR array queries should be more efficient now
+  - #3567 Hunts allow updating of fields while running
+## Parliament
+  - #3395 Low disk space monitoring for capture and ES hosts
+  - #3395 Navbar ES status indicator cycles through clusters with issues w/highlighting
+  - #3395 Clickable issue table rows navigate to node stats
+  - #3395 Issue filters persist in URL parameters
+  - #3395 Toggle to show/hide all issues
+  - #3395 Display ES version in cluster tooltips
+## Cont3xt
+  - #3405 Keyword/regex highlighting in integration and overview cards via ?highlight= parameter
+          or via Search bar mode selector to switch between query search and highlight pattern modes
+  - #3422 ThreatFox integration
+  - #3421 Zetalytics integration
+  - #3406 Domain Tools Whois Integration
+  - #3410 crt.sh integration
+  - #3407 Greynoise malicious tidbit
+## Multies
+  - #3430 Handle when ES cluster returns 503 better
+## WISE
+  - #3435 New wise urlapi source
+## db.pl
+  - #3581 New db.pl show-nodes command
+  - #3600 The init/wipe/upgrade commands warn if using different settings
+  - #3603 Support repairing bad mapping with stats index
+
+5.8.3 2025/12/02
+## Release
+  - #3510 Node 20.19.6
+## Capture
+  - #3489 Do a better job URL encoding the file exists check for managed OpenSearch
+
+5.8.2 2025/10/27
+## Release
+  - #3425 docker.sh add --add-admin option
+## Capture
+  - #3414 Support tls client hello packets that are split
+## Capture/Viewer
+  - #3408 ja4d6 support
+## Viewer
+  - #3412 Files tab can paginate over 10k entries now
+
+5.8.1 2025/10/20
+## Release
+  - #3367 fix Configure not setting elasticsearchBasicAuth correctly
+  - New version of ja4d
+## Capture
+  - #3363 Fix lua session.dstIp
+  - #3368 Fix rules reload crash
+  - #3401 Fix dead lock if using s3 writer and s3 scheme reader
+## Viewer
+  - #3385 Fix missing pcap file header crash
+  - #3398 Fix leaving 10 oldest files since 5.4.0
+  - #3398 Log expire delete errors
+
+5.8.0 2025/09/22
+## Release
+  - #3287 Node 20.19.4
+## All
+  - #3352 Abort and useful error for bad userAuthIps setting
+## Capture/Viewer
+  - #3307 Added garland timestamp plugin
+## Capture
+  - #3294 Improved dhcpv6 parser and ja4d display
+  - #3297, #3321 Fix lua memory leaks
+  - #3298 Fix dns encoding issues with answers
+  - #3299 Handle more than 255 ciphers with ja4
+  - #3305, #3337 added basic ip AH protocol support
+  - #3314 fix SQS/S3 with MinIO (thanks @mcgillowen)
+## db.pl
+  - #3320 Fixed some Elasticsearch/Opensearch calls that still had types
+  - #3323, #3328 New db.pl repair implementation that can fix multiple issues
+## Viewer
+  - #3319 Fix export csv from SPI Graph
+  - #3344 Fix parsing quoted arrays in wildcards
+  - #3358 Fixed files created with s3 capture scheme not showing in viewer
+          if not in top level directory
+## WISE
+  - #3339 Elasticsearch source can have paths value shortcuts
+  - #3359 Elasticsearch source can have integer and object values
+
+5.7.1 2025/07/23
+## All
+  - #3259 Config stored in Elasticsearch/OpenSearch now respects --insecure
+  - #3279, #3274, #3273 NPM dependabot fixes
+## Capture/Viewer
+  - #3258 Add new ethertype field
+## Capture
+  - #3258 unkEthernet plugin now groups sessions by ethertype + macs
+  - #3276 fix wise lookups for some hashed string fields
+## Cont3xt
+  - #3253 IPQualityScore support (thanks @RamboV)
+
+5.7.0 2025/06/11
+## BREAKING
+  - User defined roles with the user-role-mappings feature used to require
+     role- prefix but didn't work, now they require role: prefix and do work
+## Release
+  - #3196 Fix Debian 13 dependency libyara issue
+  - #3205 arkime_config_interfaces.sh -n with dash fix
+  - #3211 Node 20.19.2
+  - #3231 No longer use screwdriver, only github actions, goodbye el7
+  - #3233 EL10 initial support
+  - #3244 Support make DESTDIR install
+## All
+  - #3237 Add missing settings to addUser.js/arkime_add_user.sh
+## Viewer
+  - #3199,#3200 Support searchable snapshots with partial- index prefix
+  - #3218 Elasticsearch 9 dstats fix
+  - #3224 Fix/Change user-role-mappings must start with role: instead of role-
+## Capture
+  - #3209 New espSavePackets setting
+  - #3229 Drop packets larger than 0xffff in size
+
+5.6.4 2025/04/29
+## Viewer
+  - #3188 Prevent more session prototype pollution with connections
+  - #3188 Improved receiveSession auth & index verification
+
+5.6.3 2025/04/22
+## Release
+  - #3173 Initial Debian 13 support
+## Capture
+  - #3175 Don't include dns.host.tokens in host query
+  - #3177 support autoGenerateId=consistent to reprocess into same sid
+## Multies
+  - #3176 Fix issues when clusters are down (thanks @DavidCHIA-Rub)
+## Viewer
+  - #3164 Support searchable snapshots with partial- index prefix
+  - #3167, #3169 Prevent more session prototype pollution
+  - #3170 Add error handling for unknown views
+
+5.6.2 2025/03/27
+## db.pl
+  - #3135 Support passwords > 55 characters (thanks @GhostNaix)
+  - #3143 new db.pl mv <node> <old prefix> <new prefix> to move many files at once
+## Capture
+  - #3105 Support decrypted smtp
+  - #3136 Support ERSPAN Type III
+  - #3157 Log bulk FORBIDDEN errors
+## Viewer
+  - #3137 Prevent session prototype pollution
+  - #3142 Fix session detail long arrays not displaying correctly
+  - #3147 Fix erspan decode issues
+  - #3148 Fix issuerCN not displaying in session detail
+  - #3151 Fix cert.serial not displaying in session detail
+  - #3158 Fix s3http/s scheme not caching blocks correctly
+  - #3159 Fix packets not showing up when using writer-s3 without compression
+
+5.6.1 2025/02/13
+## BREAKING
+  - Cont3xt Twilio integration requires a new token
+## Release
+  - #3103 arkime_config_interfaces.sh supports interface envs
+  - #3121 Node 20.18.3
+  - #3115 build ja4 docker images
+  - #3127 docker.sh now sets ARKIME__usersElasticsearch (when not set) from
+          ARKIME__elasticsearch (when set)
+## All
+  - #3093 if config file doesn't exist, don't exit with error.  This is useful
+          with containers + envs. Capture does require the file to
+	  exist if specified.
+  - #3107 ARKIME__ envs now use cont3xt,wiseService,... instead of default for
+          section name for those respective applications
+  - #3110 can now use https://usersElasticsearch in url/config and Arkime will
+          fill in from the env/config
+  - #3122 if no section used for override, use something sane
+## Capture
+  - #3100 fix SSLv2 constants and misidentify DTLS 0 (thanks @droe)
+  - #3105 parse smtp data that isn't actually encrypted after STARTTLS
+## db.pl
+  - #3101 support ARKIME__prefix, ARKIME__elasticsearchBasicAuth,
+          ARKIME__elasticsearchAPIKey envs
+  - #3124 new arkime_configs index for storing config files
+## Viewer
+  - #3095 Show Arkime capture version in the stats UI
+  - #3114 Fix http sessions missing http request not showing body (thanks @bryangwj)
+  - #3120 Fix value actions not showing for info column fields
+## WISE
+  - #3107, #3108 Support webBasePath
+  - #3110, #3111, #3127 if usersElasticsearch isn't set will use elasticsearch config
+## Cont3xt
+  - #3118 update Twilio integration to v2 API
+
+5.6.0 2025/01/15
+## BREAKING
+  - Unknown config variables that start with tpacketv3 or simple will now cause an error
+## Release
+  - #3051 arkime_config_interfaces.sh doesn't try and set up "dummy" interface
+  - #3081 afterinstall.sh uses prefix correctly
+## All
+  - #3037 remove babel
+  - #3087 Env vars improvements and DASH, COLON, DOT, SLASH are now replaced
+## Capture
+  - #3046 added packet-stats command
+  - #3052 add ARKIME_default__ support for env vars
+  - #3062 only refresh Arkime indices on exit
+  - #3063 use suricata vlan when using sessionIdTracking
+  - #3070 new --command option instead of having to use command-socket
+  - #3072 add ident protocol classifier
+  - #3079 check tpacketv3* and simple* config settings
+  - #3083 new _flipSrcDst rule action
+  - #3083 new tcp.synSet rule field
+  - #3083 rules can now use values of "${configvar}"
+  - #3088 fix memory leak if "<root>" is dns query
+## Viewer
+  - #3055 fix missing session.network section error
+  - #3059 fix losing custom theme setting
+  - #3068 display all kinds of data nodes on ES Nodes tab
+  - #3076 Fix incorrect Overload Drops/s statistic in Capture Stats page (thanks @mcgillowen)
+
+5.5.1 2024/11/20
+## Release
+  - #3011 Add db.pl to docker.sh
+  - #3015 Node 20.18.0
+  - #3021 docker.sh now supports --init and installs missing iproute2 package
+## All
+  - #3010 fix lmdb cont3xt and users DB
+## Cont3xt
+  - #3012 add basic databricks support
+  - #3016 fixed cont3xt health check request every second - should be 10s
+## db.pl
+  - #3017 New field-list, field-rm commands
+## Viewer
+  - #3008 fixed sessions column sorting not working in some cases
+## WISE
+  - #3012 add basic databricks support
+
+5.5.0 2024/11/11
+## Release
+  - #2925 Node 20.17.0
+  - #2956 CyberChef 10.19.2
+  - #2992 Now have official docker container at https://github.com/arkime/arkime/packages
+## All
+  - #2947 new user-role-mappings section for oidc/header auth
+  - #2950 support authRedirectURIs list (thanks @divinehawk)
+  - #2954 Fix form/oidc authMode failure to start when deleting old sids failed
+  - #2964 Add to files tab lastPacket timestamp and start/finish processing time stamps
+  - #2995 Switch to arkime-iptrie
+## Capture
+  - #2924 _closeNow rule operator
+  - #2929 Update ja4 for alpn edge cases
+  - #2940 cert.ja4x* now work with rules/wise
+  - #2959 New --libpcap option for libpcap offline processing vs
+          --scheme for new faster method
+  - #2969 Add back host.dns to rules
+  - #2991 Add initial IP TTL and TCP Seq number fields
+  - #2996 pcapDir defaults to /opt/arkime/raw and pluginDir defaults to /opt/arkime/plugins
+## db.pl
+  - #2946 fix sync-files not handling multiple nodes, or dash containing nodes
+          correctly (thanks @dennisse)
+## Multies
+  - #2962 fix caTrustFile not working with multies
+## Viewer
+  - #2926 cronQueries=auto now uses the node name in the unique key
+  - #2935 spigraph treemap shows unique Dst/Src IPs
+  - #2945 add iframe 'allow' option
+  - #2965 fix millisecond timestamp setting not saving
+  - #2966 Add the ability to hide tags in the session table
+
+5.4.0 2024/08/05
+## Release
+  - #2885 Node 20.15.1
+## All
+  - #2892 backoff recurring health requests if they fail
+  - #2898 support using env vars for many config settings (thanks @Jc2k)
+## Capture
+  - #2866 for s3/sqs scheme support standard AWS credentials methods including
+          env vars, --profile ~/.aws/credentials or config, and meta data service
+  - #2869 scheme mode for local files support monitor mode
+  - #2870 log error with pcap_dispatch (thanks @vpiserchia)
+  - #2873 New --command-socket option to enable a unix domain control port for
+          controlling capture
+  - #2875 New --command-wait option to use when no offline files on command line
+  - #2877 command-socket add-dir now has options to override command line
+  - #2891 fix JA4 when num extensions or ciphers is > 99
+  - #2893 support deleting pcaps when ignoreErrors set (thanks @vpiserchia)
+  - #2894 support --op/--delete with scheme commands
+## Cont3xt
+  - #2879 Added skipChildren query string parameter
+  - #2880 Only focus on search if no search parameter
+  - #2890 Date formatting in link groups
+  - #2903 Added Quad9 tidbits on domains and ips
+  - #2904 Added Email Reputation integration
+## Multies
+  - #2865 form or oidc require usersElasticsearch to be set for multiES
+## Viewer
+  - #2884 Improve hunt parallelization, run 2 sessions per node at once
+  - #2886 Expire logging improvements and multiES disable
+  - #2896 added protocols/tags to default info column fields
+  - #2899 fixed viewer not loading writer-s3 files since Arkime 5.3.0
+  - #2900 Support hunts on multiviewer, still need a normal viewer to run
+          hunts
+
+5.3.0 2024/06/27
+## Release
+  - #2821 CyberChef 10.19.0
+## All
+  - #2842 requiredAuthHeaderVal can be a comma separated list
+## Capture
+  - #2820 fix puny dns entries missing from all list sometimes
+  - #2832 arkime_config_interfaces.sh fixes (thanks @dennisse)
+  - #2833 support processing a directory from s3
+  - #2835 fix crash with bgp parsing and shifting time
+  - #2835 create pcap files with at least config snapLen
+  - #2835 fix files with no processed packets hanging capture
+  - #2856 support AWS SQS for notifications to process new S3 files
+  - #2856 fix scheme pcap processor with corrupt pcap files
+  - #2859 log error if maxStreams is too low
+## Cont3xt
+  - #2823 added "Add Field" button to top of overview form
+  - #2829 new DNS integration card
+## Multies
+  - #2853 don't initialize Auth subsystem
+## Parliament
+  - #2849 fix form auth not styling correctly
+  - #2857 display cont3xt/wise links for non admins
+## Viewer
+  - #2817 new maxSessionsQueried setting, default 2MM
+  - #2819 hide noFacet fields from being columns
+  - #2824 add ability to delete shards from ES Shards tab
+  - #2834 improve forcedExpression help
+  - #2840 fix downloading pcap of scheme uploaded items
+  - #2843 new %NODEHOST% substitution
+  - #2845 fix s3 download to work with LocalStack
+## WISE
+  - #2834 fix azure ip link
+
+5.2.0 2024/05/28
+## BREAKING
+  - db.pl upgrade is required when upgrading from 5.1.2 or earlier
+## Release
+  - #2779 Using https://localhost or https://127.0.0.1 no longer requires --insecure
+  - #2779 Configure now prompts for OpenSearch/Elasticsearch user/password
+  - #2783 New debian 12 package
+  - CyberChef 10.18.3
+  - #2797 Node 18.20.3
+## All
+  - #2772 fix OIDC login crash
+  - #2773 Users tab saves automatically on change
+## Capture
+  - #2748 icmp community id support
+  - #2766 VLAN or VNI can be used in session ids, controlled by sessionIdTracking
+  - #2784 Added DTLS JA4 support
+  - #2791 udp databytes was too large when padded
+  - #2796 Added DTLS JA4S support, requires new ja4plus plugin also
+  - #2799 support multiple EOL for JA4T and JA4TS
+## Cont3xt
+  - #2795 support adding clickhouse integrations
+## db.pl
+  - #2798 fix expire/rotate warnings
+## Viewer
+  - #2741 save session table info column fields
+  - #2800 scrubbing pcap of compressed/encrypted packets deletes references
+          instead of failing
+
+
+5.1.2 2024/04/23
+## Release
+  - #2759 CyberChef 10.17.0
+## Capture
+  - #2756 parse SMB dialect
+  - #2758 fix rules not always matching "0" for non array integer fields
+## Viewer
+  - #2765 add esadmin functionality to multiviewer
+
+5.1.1 2024/04/15
+## Release
+  - #2752 Node 18.20.2 (EL 7, Ubuntu 18 still on 18.19.1)
+## Capture
+  - #2732 rules support NOT string and integer fields
+  - #2746 fix DNS parser PUNY length checks
+  - #2744 fix empty pcap files hanging capture
+## Viewer
+  - #2745 don't autocomplete values starting with a quote
+
+5.1.0 2024/04/04
+## Release
+  - #2667 support Node 20
+  - #2734 Node 18.20.1 (EL 7, Ubuntu 18 still on 18.19.1)
+  - #2737 CyberChef 10.15.0
+## Capture/Viewer
+  - #2694 New DNS parser that captures all the answers, enable with
+          dnsOutputAnswers=true (thanks @mcgillowen)
+## Capture
+  - #2674 Fix filelist not working in scheme mode
+  - #2679 cert.alt can be used in rules
+  - #2699 Disable reader s3 download timeout
+  - #2726 Fix ZSTD_decompress missing for some builds
+## Cont3xt
+  - #2683 lock integration settings
+  - #2719 snap to dates
+  - #2730 Arkime/OpenSearch/Elasticsearch integration had insecure logic backwards
+## Viewer
+  - #2668 fix pcap export with only default time range and no date param in url
+  - #2680 add default user settings to viewer config
+          https://arkime.com/settings#user-setting-defaults
+  - #2681 fix unique of numerical fields
+  - #2701 Make sure pcap reassembly doesn't starve viewer
+  - #2704 Support viewUrl having a path
+  - #2705 Support querying non Arkime indices, enable with
+          queryExtraIndices (thanks @mmguero)
+  - #2718 Green on black theme improvements, Elyse's fav now
+  - #2735 help improvements
+  - #2736 help improvements
+
+5.0.1 2024/02/20
+## Release
+  - #2631 CyberChef 10.6.0
+  - #2648 Build for Ubuntu 24.04
+  - #2655 Support rpm fips installs again
+  - #2558 Node 18.19.1
+## Capture
+  - #2634 add esp packet stats (fixes #1116)
+  - #2638 support readTruncatedPackets on live captures
+## db.pl
+  - #2633 noprompt outputs less warnings
+  - #2639 fix init not working with large number of indices
+## JA4+
+  - Fixed memory leak
+  - Fixed JA4H issue with long cookies
+## Parliament
+  - #2645 Fixed issues not being detected
+  - #2659 Fixed parliament crashing if userPrefix not set
+## Viewer
+  - #2632 fix field labels not expanding fully
+  - #2637 fix session detail grip
+  - #2668 fix pcap export with only default time range and no date param in url
+## WISE
+  - #2653 set a threatstream.indicator field
+
+5.0.0 2024/02/06
+## BREAKING
+  - #2297 s3Compression/simpleCompression now defaults to zstd
+  - #2297 s3WriteGzip removed, use s3Compression=gzip for gzip instead of new zstd default
+  - #2297 s3GapPacketPos defaults to TRUE
+  - #2297 enablePacketDedup defaults to TRUE
+  - #2299 #2308  authMode defaults to digest now
+  - #2312 removed old v1 viewer APIs
+  - #2349 parliament password removed, must configure common auth via the UI before upgrading or manually in the config file see [parliament](https://arkime.com/settings#parliament) and [how do I upgrade to 5](https://arkime.com/faq#how_do_i_upgrade_to_arkime_5)
+  - #2402 WISE/tagger must now use http.request.FIELD/http.response.FIELD when referencing header defined with headers-http-request/headers-http-response
+  - #2450 Centos 7 build no longer includes pfring support
+  - #2453 Increase simpleCompressionBlockSize default to 64000
+## Release
+  - #2448 zstd 1.5.5, nghttp2 1.57.0, maxmind 1.7.1, yara 4.2.3
+  - #2443 Centos 7, Ubuntu 18, Alpine use unofficial builds of node
+  - #2543 node v18.19.0
+  - #2447 support building on alpine
+  - #2549 use configure prefix more places (thanks @vpiserchia)
+  - #2584 AL2023 & Ubuntu22.04 ARM builds
+## All
+  - #2316 programs support same config file formats (ini/json/yaml) and retrieval (file, elasticsearch)
+  - #2419 json/yaml config file formats now allow arrays instead of comma/semi separated
+  - #2299 #2308 authMode setting added
+  - #2299 #2408 #2463 added authMode: basic, form, basic+form, basic+oidc, headerOnly, header+digest (same as header), header+basic
+  - #2387 notifiers for parliament and arkime merged conflicts mitigated by appending "Parliament" to parliament notifiers
+  - #2396 drop privileges is now AFTER http(s) list
+  - #2509 add optional login message for form auth
+  - #2511 new authOIDCScope setting
+  - #2482 new logoutUrl setting
+  - #2571 new scheme pcap reading
+  - #2618 better error message when can't use OpenSearch/Elasticsearch on startup
+## Capture
+  - #2295 moloch converted to arkime
+  - #2312 override ips can now set any field
+  - #2312 overrideIpsFiles setting
+  - #2314 packetDropIpsFiles setting
+  - #2390 can have negative cert.validDays/cert.remainingDays (thanks @mcgillowen)
+  - #2390 added cert.remainingSeconds/cert.remainingSeconds (thanks @mcgillowen)
+  - #2390 cert.remainingDays is now based on the firstPacket of session instead of current time (thanks @mcgillowen)
+  - #2409 JA4 support
+  - #2409 JA3/JA4 support for smtp STARTTLS
+  - #2297 always build zstd (except arch)
+  - #2517 new custom-fields-remap feature
+  - #2186 count the number of http methods per session
+  - #2528 new oui.txt location, some names have changes, fixes #2347
+  - #2539 new tls:has_esni tag if the client hello has esni
+  - #2553 fix rules range matching not working always
+  - #2554 support fieldSet tcpflag rules
+  - #2575 fix startup complaint about aliases, category, and transforms
+  - #2576 support different dlt for pcap-over-ip
+  - #2592 fix sometimes not identifying quic protocol correctly
+  - #2600 add tls:has_ech tag (thanks @renini)
+  - #2614 new kafka-config section
+  - #2622 fix malicious quic packet crashing capture
+## Cont3xt
+  - #2121 new bulk UI and support for bulk queries
+  - #2271 lots of keyboard shortcut improvements
+  - #2383 new array syntax for links substitution
+  - #2382 new OpenSearch/Elasticsearch integration (config file only)
+  - #2441 new csv/json file/url/redis integration (config file only)
+  - #2385 new viewRoles in config file per integration to control access
+  - #2407 transfer ownership of resources
+  - #2437 new csv/json data source supports
+  - #2441 new redis data source support
+  - #2507 demoMode added
+  - #2527 skipChildren added
+  - #2532 new wise integration
+  - #2580 add links to integration search page from card
+  - #2565 added punycode decoding
+## db.pl
+  - #2588 db.pl won't try and backup indices that don't exist
+  - #2588 db.pl backup cont3xt indices
+## ESProxy
+  - #2483 #2484 support field updates/deletes
+## Viewer
+  - #2296 removed x-moloch-auth
+  - #2392 files/history/stats now have cluster dropdown for multiviewer
+  - #2402 http.request.FIELD and http.response.FIELD supported
+  - #2404 add editor for resources
+  - #2407 transfer ownership of resources
+  - #2482 added uploadRoles to control who can upload
+  - #2501 add defaultTimeRange setting
+  - #2521 add footerTemplate setting
+  - #2525 add [config setting](https://arkime.com/settings#spiViewCategoryOrder) to set spiview category order
+  - #2523 resize session detail field label/values
+  - #2552 added %URIEncodedText% for URI encoded substitution (thanks @vpiserchia)
+  - #2574 fix longstanding issue with backslash search and SMB
+  - #2601 patch cyberchef xss vuln (https://github.com/gchq/CyberChef/issues/1468)
+  - #2606 zstd sometimes didn't read all packets
+  - #2607 improved session detail display
+  - #2621 session detail link a link now, multi select info column items now
+## Parliament
+  - #2377 dashboard-only mode removed, if you want users to just see the dashboard don't assign them the parliamentUser role
+  - #2395 configuration is now stored in opensearch/elasticsearch
+  - #2530 add Users page
+## WISE
+  - #2537 new urlScrapePrefix/urlScrapeSuffix used with urlScrapeRedirect
+  - #2537 new jsonl format supported
+  - #2588 don't setup auth if --webconfig isn't used
+
+
+4.6.0 2023/10/16
+  - release - curl 8.4.0
+  - release - fix viewer systemd file
+  - capture - fix zstd hanging capture on full buffer
+  - viewer - corrupt http session decoding might hang viewer
+  - viewer - handle uncompressing pcap errors better
+  - viewer - role check in UI didn't always work
+  - all - handle cookies encoded with bad proxy
+
+4.5.0 2023/09/13
+  - release - node 16.20.2
+  - release - added missingok to default logrotate for arkime
+  - capture - dns answers were double parsed
+  - capture - custom-fields honors viewerOnly:true
+  - capture - added dns.https fields
+  - capture - added cert:certificate-authority tag (thanks mcgillowen )
+  - cont3xt - remove raw view button for link groups on the cont3xt search page
+  - cont3xt - Overview shortcut
+  - cont3xt - fixed overviews not updating on switch
+  - db.pl - don't allow '.' to be used for sync/add path
+  - viewer - fixed ipv6 session display issues when :: in ip
+  - viewer - http display rewritten to not depending on nodejs internals
+  - viewer - gpe display improvements
+
+4.4.0 2023/08/02
+  - release - cyberchef 10.5.2
+  - release - update arkime_update_geo.sh to use different manuf location
+  - all - improved json verification
+  - all - better logging when requiredAuthHeader fails
+  - all - better role creation/usage validation
+  - all - don't allow circular role dependencies
+  - all - now need to be an userAdmin and *Admin to update *Admin change
+          settings for another user
+  - all - more auth debugging
+  - all - can now change the password of another *Admin user if you have
+          userAdmin and all the same *Admin
+  - all - hide webEnable, headerAuthEnable checkboxes for roles
+  - all - oidc now uses sameSite: Lax instead of sameSite: Strict for cookies
+  - capture - handle tcp port reuse better
+  - capture - fix kafka memory leak when produce fails
+  - cont3xt - New overview cards
+  - cont3xt - fix startup race condition with db init
+  - cont3xt - new search protocol to prepare for bulk
+  - parliament - fix parliament clean start not letting auth be set up
+  - viewer - gtp decoding
+  - viewer - demo mode improvements, arkimeAdmin can use normally
+  - viewer - fix unique endpoint not enforcing user time limit
+
+4.3.2 2023/06/13
+  - release - cyberchef 10.4.0 libpcap 1.10.4
+  - all - config 'prefix' can be at most 50 characters
+  - all - new cookie generation code
+  - capture - handle packets better at epoch time
+  - cont3xt - add twilio country code tidbit
+  - cont3xt - add httpRealm to sample config
+  - cont3xt - help improvements
+  - cont3xt - minor UI improvements
+  - db.pl - set ISM deleteTime for sessions correctly
+  - esproxy - add tests
+  - parliament - fixed occasional missing token error
+  - viewer/wise - Field/Value actions now support all:true to show on every instance
+  - viewer - Fix Src/Dst mouse over for packets/bytes
+  - viewer - Field Actions didn't work in expanded meta
+  - viewer - Fix sending/receiving sessions not working
+
+4.3.1 2023/05/08
+  - BREAKING - If running mixed versions of Arkime, broken cron queries error
+               might show on OLD version
+  - release - fix ubuntu22 kafka dep
+  - all - passwordSecret log message now has the right [section]
+  - capture - --tags option now works as well as --tag
+  - viewer - new auto cronQueries setting
+  - viewer - change where primary viewer info is stored to not cause constant
+             mapping change
+  - viewer - fixed ipv6 not working, now assumes zero filled with mask (if
+             not provided)
+  - viewer - code refactor into javascript classes
+
+4.3.0 2023/04/27
+  - BREAKING - Only SuperAdmin can assign *Admin roles now
+  - release - fix kafka library linking
+  - release - al2023 support
+  - release - improve arkime_config_interfaces.sh
+  - release - Configure doesn't offer demo Elasticsearch on Arch
+  - release - reqBodyOnlyUtf8=true in sample config file
+  - all - support colon in OpenSearch/Elasticsearch password
+  - all - fix some prototype pollution
+  - all - improve roles enforcement
+  - all - New authTrustProxy setting
+  - capture - tcpClosingTimeout setting controls delay before saving tcp
+              sessions after close
+  - capture - default dbBulkSize to 1M, min 500K, max 15M and removed
+              from sample config file
+  - capture - s3 writer now writes multiple files based on packetThreads
+  - capture - s3 writer supports zstd, s3Compression setting
+  - capture - s3 writer compression level, s3CompressionBlockSize setting
+  - capture - s3 writer block size, s3CompressionBlockSize setting
+  - capture - s3 writer gap encoding, s3GapPacketPos setting
+  - capture - s3 writer when s3UseECSEnv is true use container env vars to find
+              the id/key/token for s3 auth
+  - capture - improve Gh0st parser (#2225)
+  - capture - new dnp3 & finger classifier
+  - capture - tcphealthcheck adding debugging
+  - capture/viewer - includes setting ignores missing files starting with -
+  - cont3xt - add malicious tidbit from urlscan results
+  - cont3xt - add malicious and brand columns to results table for urlscan
+  - cont3xt - link group UI improvements
+  - cont3xt - add createDate for whois data
+  - db.pl - new --ifneeded option to init/upgrade that will exit if not needed
+  - parliament - fix digest auth
+  - parliament - better auth support
+  - parliament - improve issue page and filters
+  - viewer - display errors when cronQueries isn't configured
+  - viewer - fix first sessions table row obscured sometimes
+  - viewer - disable more apis in demo mode
+  - viewer - allow roles forced expression without user forced expression (#2213)
+  - viewer - s3 now use each file's bucket to determine access style
+  - wise - only send csp headers in initial request for wise page
+
+4.2.0 2023/03/01
+  - release - node 16.19.1, support node v18
+  - release - fix arch build issues
+  - release - EL9 build uses sha256 digest
+  - all - OpenSearch/Elasticsearch name cleanup
+  - all - cleanup nodejs dependencies
+  - all - refactor how authentication is done, everything now uses passportjs
+  - all - support oidc authentication method
+  - all - caTrustFile setting should work everywhere
+  - capture - support ERSPAN Type I and vlan for Type II
+  - capture - new kafka plugin for sessions
+  - capture - use malloc instead of GSlice
+  - capture - corrupt DNS alt name memory leak fixed
+  - capture - Added simpleFreeOutputBuffers setting
+  - cont3xt - raw create link groups
+  - cont3xt - two clicks to delete link groups or links
+  - cont3xt - classify domains with multiple dashes correctly
+  - cont3xt - added ability to copy links between link groups
+  - cont3xt - support intl phonenumbers
+  - db.pl - Initial OpenSearch ISM support
+  - db.pl - Better error text for cert verify failure
+  - esproxy - fix converting basic auth to base64
+  - viewer - fix field actions crash
+  - viewer - can now use expression  http.request.FIELD or http.response.FIELD
+             with headers-http-request, headers-http-response defined fields
+  - viewer - support viewing ipv6 DLT_RAW (#1293)
+  - viewer - ESAdmin -> Unflood works on users cluster now also
+  - viewer - support running in s2s auth mode only
+
+
+4.1.0 2023/01/10
+  - release - glib 2.72.4 cyberchef 9.55.0 flot 4.2.3 d3 7.7
+  - db.pl - backup/restore wasn't dealing with templates correctly
+  - db.pl - upgrade failed if there was no moloch_shared user
+  - db.pl - repair now fixes missing history/ecs templates
+  - db.pl - fix users-export/users-import
+  - cont3xt - support missing auth and userTmpl settings
+  - cont3xt - Hide link group when no links match filter
+  - cont3xt - Added landing page
+  - capture - allow wise field dst.ip:port
+  - capture - add VNI field
+  - capture - initial tzsp reader support
+  - capture - y2038 fixes
+  - capture - Integer ops in rules now support a leading min or max which only
+              sets the value if less than or greater than current value
+  - wise - added usersElasticsearchBasicAuth setting and lmdb cache support
+  - wise - add passivetotal value action if at least key is defined
+  - viewer - fix es node stats for different node.roles
+  - viewer/cont3xt - can now search roles
+  - viewer/cont3xt - don't show change password menu item if web auth is enabled for
+             user and disableUserPasswordUI is true
+
+4.0.3 2022/11/28
+  - release - cyberchef 9.54.0
+  - release - copy systemd files instead of soft linking
+  - release - capture/viewer systemd files now After OpenSearch/Elasticsearch
+  - capture - on short runs, field definitions weren't getting updated
+  - capture - s3 writer sets s3Compress to false with s3WriteGzip true
+  - capture - JA3s value was sometimes incorrect
+  - cont3xt - fixed digest mode fetching settings from config file
+  - db.pl - fixed init not working with OpenSearch sometimes
+  - db.pl - will now count data or data_hot node roles
+  - viewer - fixed showing more than 10 roles
+
+4.0.2 2022/11/01
+  - release - cyberchef 9.48.0
+  - all - better console output sanitization
+  - capture/viewer - Add TLS Certificate Organisational Unit field parsing (PR #2038)
+  - capture - use arkime_update_geo.sh in error msg
+  - capture - log error and exit if fields loading fails
+  - release - Stop Configure from destroying systemd files
+
+4.0.1 2022/10/18
+  - addUser.js - remove WARNING adding first user
+  - addUser.js - --webauthonly now sets header auth flag
+  - all - better console output sanitization
+  - capture - offline pcap allows more outstanding packets based on maxPacketsInQueue
+  - db.pl - Fixed some OpenSearch compatibility
+  - db.pl - Fixed upgrading to 4.x with no _moloch_shared user
+  - viewer - Fix cert notbefore/notafter showing bad dates in sessions table
+
+4.0.0 2022/10/11
+  - BREAKING - Must be 3.3.0+ to upgrade to 4.x
+  - BREAKING - systemd files auto installed, still need to enable
+  - BREAKING - Move to roles for some permission checking,
+               userAdmin role required to edit users
+  - BREAKING - the version file lives in common directory now
+  - BREAKING - new defaults maxFileSizeG=12, compressES=true
+  - BREAKING - pcap compression is turned on by default, disable with simpleCompression=none
+  - BREAKING - simpleGzipBlockSize renamed simpleCompressionBlockSize
+  - BREAKING - right-click changed to value-actions in config
+  - BREAKING - the userId search in history for admin nolonger adds the surrounding wildcards automatically
+  - BREAKING - views & notifiers are now their own indices
+  - release - cyberchef 9.46.5, node 16.16.0
+  - release - systemd files are delivered with /opt/arkime path instead of setting at install time
+  - release - CICD tests with OpenSearch
+  - all - Support ES 8 & OpenSearch
+  - all - check for missing users index or no users on startup
+  - all - update code/docs to mention OpenSearch
+  - addUser.js - new --roles option, --admin creates superAdmin user
+  - capture - New ecsEventDataset setting
+  - capture - save sessions not saving packets for across restarts
+  - capture - afpacket rewrite, improve performance & less out of order packets
+  - capture - fix quic crash
+  - capture - make creating fields from config/parsers/wise/tagger use ES bulk call
+  - capture/viewer - new outer fields replace gre fields (PR #1889)
+  - capture/viewer - initial SLL2 support (issue #2002)
+  - capture/viewer - zstd pcap compression
+  - chad - new plugin
+  - cont3xt - new Cont3xt application, see https://arkime.com/cont3xt
+  - cont3xt/viewer - share new user UI
+  - db.pl - fix sync-files/add-missing trying to add non pcap files
+  - db.pl - init/wipe clean up aliases that became indices
+  - db.pl - determine data node using roles array (issue #2006)
+  - db.pl - fix warning: Smartmatch is experimental
+  - db.pl - ilm didn't work if no sessions2 indices
+  - common - fix userAuthIps setting
+  - esproxy - check gzip traffic
+  - esproxy - improved bulk and url sanitization
+  - parliament - added --insecure option
+  - parliament/wise - can be configured to use shared user DB
+  - suricata - support char 127 in json better
+  - viewer - fixed auth fallback to digest from header mode
+  - viewer - field-actions to display configurable menu items on field labels
+  - viewer - share shortcuts with specific users or roles ("arkimeUser" role = old shortcut sharing)
+  - viewer - share views with specific users or roles ("arkimeUser" role = old shortcut sharing)
+  - viewer - share notifiers with specific users or roles (all previous notifiers will be shared with the "arkimeUser" role)
+  - viewer - share queries with specific users or roles
+  - viewer - share hunts with roles
+  - viewer - rework some settings UI, try and make UX similar when adding things
+  - viewer - no more _moloch_shared user
+  - viewer - configure auto-hiding map/graph on large queries using turnOffGraphDays (default = 30 days)
+  - wise - fix some stats sorting
+  - wise - fix UI saving of INI formatted config
+  - wise - can configure field-actions
+
+3.4.2 2022/03/31
+  - release - node 16.14.2
+  - viewer - Packets/s, Sessions/s, Dropped/s didn't have correct total/average
+  - viewer - host = $shortcut should work now
+  - capture - support longer node names (thanks mcgillowen)
+  - capture - host.smb.tokens wasn't defined correctly
+  - wise - alienvault no longer uses key
+  - tagger - support --insecure option
+  - tests - support --insecure with tests
+
+3.4.1 2022/03/16
+  - release - node 16.14.1
+  - capture - new snmp parser of a few fields
+  - capture - rules can have numeric ranges
+  - db.pl - stop using history type name
+  - esproxy - added queries/_mapping to GET allow list
+  - viewer - Packets/s, Sessions/s, Dropped/s weren't accurate (thanks mcgillowen)
+
+3.4.0 2022/03/09
+  - release - node 16.14.0, libpcap 1.10.1
+  - release - Configure script deals with / in password better
+  - BREAKING - in header auth mode userAuthIps allows only localhost by default
+  - wise - fix issues with redis source
+  - wise - threatstream in sqlite3 mode opens in readonly now
+  - wise - support -o section.var=value command line option
+  - wise - improve json parsing to handle non arrays when expecting an array
+  - wise - didn't always encoding number fields correctly
+  - db.pl - added a repair command that will fix some common issues
+  - viewer - reading packets from S3 failed
+  - viewer - increase speed when searching match fields
+  - viewer - fixed lastUsed when in digest auth
+  - viewer/wise - new userAuthIps setting that has which ips auth requests can
+                  come from. header mode - default localhost, other - default all ips
+  - viewer - record which node is cron node and warn if not found
+  - viewer - allow floating point numbers for disk watermarks
+  - capture - switch from deflate to gzip posting to ES, lower min gzip size to 860
+  - capture - ietf quic improvements
+  - esproxy - can now create a [tee] section that will duplicate all ES calls,
+              but ignore results
+  - tests - Add --elasticsearch option which is actually used correctly
+
+3.3.1 2022/01/26
+  - viewer - fix displaying large packets or xored packets not always working
+  - capture - refactor curl code based on recommendations
+  - capture - only allow 50 packets per ip4 frag
+  - capture - new modbus parser (thanks mcgillowen)
+  - tests - reduce race conditions
+
+3.3.0 2022/01/19
+  - BREAKING - non standard pcap files now use the .arkime extension
+  - BREAKING - for wise multiES entries, prefix: now defaults to arkime_
+  - BREAKING - for wise threatstream source you must create md5 index manually
+  - release - node 14.18.3
+  - viewer - default to hunt reassembled packets
+  - viewer - add descriptions to hunts
+  - viewer - hide graph/map (speeds up large queries)
+  - viewer - history logs es query/indices
+  - viewer - open up to 50 sessions at a time button
+  - viewer - make sure hunt progress bar shows up
+  - viewer - handle corrupt pcap files better
+  - viewer - handle hunt errors better
+  - viewer - scrubbing won't crash on unsupported files
+  - capture - make sure file/seq es requests have higher priority
+  - capture - support pcap flies with 0 timestamp
+  - capture - use .arkime file extension for non standard pcap files
+  - capture - new _dropBySession rule op
+  - capture - fix infinite recursion - thanks albntomat0_1
+  - capture - improve udp/tcp header length checking
+  - capture - improve error messages for field setting issues
+  - capture - cache when getting pcap data from S3 (thanks pjsg)
+  - capture - New ecsEventProvider setting
+  - wise - switch from node-sqlite3 to better-sqlite3 package
+  - all - support creating gzip files, set simpleGzipBlockSize
+  - all - support creating pcap files with short packet headers, set simpleShortHeader
+
+3.2.1 2021/12/14
+  - esproxy - handle sessions2 without prefix
+  - capture - new parseHTTPHeaderValueMaxLen replaces hard coded 1024
+  - viewer - some hunt fixes
+  - viewer - switch from ES bool MUST to FILTER
+  - viewer - increase elasticsearchScrollTimeout default
+  - viewer - new AND arrays with ][ syntax vs OR arrays with []
+  - viewer - fix --insecure which broke in 3.2.0
+  - viewer - ES Nodes has new uptime stat
+  - viewer - fix 3.x sending to remote cluster
+  - viewer - disable periodic queries on multiviewer
+  - viewer - history can always toggle open and show api
+  - wise - fixed views that used require: not working
+  - db.pl - sync-files, add-missing, and other fixes since 3.x
+
+3.2.0 2021/12/07
+  - release - node 14.18.2
+  - release - remove daily.sh, setup a cron directly now
+  - all - refactor some shared code into common directory
+  - capture - fix memory leak with ip4 frags and packet q overflowing
+  - capture - standardize on config error process exiting
+  - capture - ietf quic improvements
+  - tests - add some auth tests to test suite
+  - viewer - jquery upgrade
+  - viewer - help fields display improvements
+  - viewer - support https urls in wise plugin (issue #1777)
+  - viewer - fix history links with && not working
+  - viewer - userAuthCreateTmpl improvements
+  - viewer - fix cron and database bounding queries
+  - viewer - fix settings page not loading on pre 3.x config
+  - viewer - cyberchef didn't always load the packets
+
+3.1.1 2021/10/13
+  - release - node 14.18.1
+  - addUser.js - fix not exiting on complete when certs defined
+  - all - deal with usersElasticsearch being an array better
+  - capture - increase max of pcapWriteSize, tpacketv3NumThreads
+  - capture - decrease max of maxESConns, maxESRequests
+  - viewer - fix vlan display (broke in 3.0.0)
+  - viewer - Issue Query on Page Load "No" option changed to issue query if there is a search expression
+  - viewer - fix position of value actions dropdown in spigraph table
+  - wise - fix error msg about redundant parameters
+  - wise - new mergeQuery setting for splunk
+
+3.1.0 2021/10/04
+  - all - support float field type
+  - all - support Q-in-Q ether type
+  - all - --insecure has consistent messaging now
+  - all - Finally added elasticsearchBasicAuth/usersElasticsearchBasicAuth can be
+          user:pass or base64(user:pass)
+  - capture - s3 writer uses IMDSv2 (thanks fj604)
+  - capture - dscp src/dst (issue #1626)
+  - capture - refactor how udp tunnels are added, just normal parsers now
+  - capture - initial GENEVE, VXLAN-GPE support
+  - capture - initial IETF QUIC support
+  - capture - fix interfaceOps crash (issue #1763)
+  - release - much improved arkime_config_interfaces.sh (thanks arkaØm)
+  - release - node 14.18.0
+  - viewer - stop upload menu showing up when empty command
+  - viewer - improve first load time by splitting bundle and lazy load items
+  - viewer - combine multiple calls from UI into one call
+  - viewer - added pcap expire debugging
+  - viewer - uploadCommand can now use INSECURE-ORIGINALNAME to access uploaded filename
+  - viewer - shortcut display improvements
+  - viewer - shortcuts can be in arrays
+  - viewer - shortcut wildcard support (issue #1554)
+  - viewer - didn't decrypt pcap for large packets correctly (issue #1756)
+  - viewer - support wiseURL for wise.js viewer plugin (issue #1758)
+  - viewer - display "0" values
+  - viewer - Test alert includes who requested it
+  - viewer - fixed regex and floats not always working in array expressions
+  - viewer - fix always putting cursor at end of input when selecting typeahead result
+  - viewer - add typeahead results in search expression for values in a list
+  - multies - support elasticsearchApiKey
+  - multies - support scrolling and large queries/pagination
+  - wise - handle empty config file on startup
+  - wise - support ./ with value-actions
+  - wise - support usersElasticsearchAPIKey
+  - esproxy - elasticsearchAPIKey and elasticsearchBasicAuth support
+
+3.0.0 2021/08/18
+  - BREAKING - Elasticsearch - ES 7.10.0 or later required
+  - BREAKING - if not using a ES prefix, the prefix arkime_ will now be used
+  - BREAKING - multies - multiESNodes requires a name: and prefix: attribute per entry
+  - BREAKING - wise - custom sources will need to be modified
+  - BREAKING - wise - redis urls have a new standard format
+  - BREAKING - wise - for json data keyColumn has been renamed keyPath
+  - BREAKING - wise - now lower case lotermfield and upper case uptermfield fields
+  - BREAKING - capture - override-ips will no longer have leading 0s for ASN
+  - release - curl 7.78.0, node 14.17.5, glib 2.68.3, yara 4.0.2, lua 5.3.6, maxmind 1.4.3, nghttp2 1.44.0
+  - capture - search for GeoIP files first in /var/lib/GeoIP
+  - capture - fixed possible ABR with time parsing
+  - capture - fixed memory leak with dns bad hostname parsing
+  - capture - new classifier for nfs and several rpc protocols
+  - capture - handle larger oracle connect msgs better
+  - capture - parse small http basic auth headers correctly
+  - capture - rule matches can now be logged
+  - capture - new localPcapIndex setting to enable pcap index on capture node instead of ES
+  - capture - write long open tcp sessions every tcpSaveTimeout even if no syn
+  - capture - fixed possible memory corruption with --flush option
+  - capture - check max packet length in more places
+  - capture - parse proxy-authorization header (PR #1651)
+  - db.pl - new urlinfile://filepath where elasticsearch url is the first line of filepath file
+  - db.pl - fix history mapping issue
+  - viewer - add POST version session query APIs to support long expressions
+             old GET versions still work
+  - viewer - reorganize and standardize APIs
+  - viewer - put npm scripts and common npm packages at top level
+  - viewer - allow viewing of large encrypted pcap files (issue #1555)
+  - viewer - can find nodes for pcap based on --host
+  - viewer - in multiviewer mode can now select which clusters to search (PR #1325)
+  - viewer - fix addTag/removeTag with multiviewer (PR #1556)
+  - viewer - can modify some sessions2 template from esadmin tab
+  - viewer - can modify entire shortcuts now
+  - viewer - spigraph visualization improvements
+  - viewer - Can set watermark settings again
+  - viewer - Start moloch -> arkime cookie changes
+  - viewer - dark theme improvements and new themes
+  - viewer - can now toggle on/off capture start times
+  - viewer - improve toolbar for packet display
+  - viewer - standardize on . ipv6 and : ipv4 port separator
+  - viewer - send shallower queries to ES when possible
+  - viewer - fix cron queries when using autoGenerateId
+  - viewer - improve session settings across sessions
+  - viewer - fix multiple requests when changing views and start/stop times
+  - viewer - fix setting user permissions not applying until page reload
+  - viewer - improve column resizing
+  - viewer - add button to open sessions cron query tagged
+  - viewer - rename cron queries to periodic queries, fix bugs, and add data (created time, creator userId, last run time, enabled/disabled time)
+  - viewer - add create periodic query to action menu dropdown
+  - viewer - notifier links to results
+  - viewer - notifier displays more data (creator userId, created time, last updated time)
+  - viewer - cancel hunts & remove hunt name and id from sessions
+  - viewer - shortcuts sync across all clusters if usersElasticsearch and cronQueries is set
+  - viewer - monitor cert and key files and reload them if they change
+  - viewer - display http request method in history page
+  - viewer - add bad status codes for failing to fetch pcap
+  - viewer - fix uncompress packets by requesting all packets
+  - wise - new config UI, enable with --webconfig
+  - wise - more moloch->arkime changes
+  - wise - for json data can now set arrayPath for start of where to parse
+  - wise - new nlasticsearchfile type
+  - wise - threatstream results now cached
+  - wise - support memcached for cache
+  - wise - new urlinfile://filepath where config is the first line of filepath file
+  - wise - help page
+  - wise - valueactions can be stored in flat file, redis or elasticsearch
+  - all - renamed rightclicks to valueactions
+  - all - many typos fixed
+  - all - support Elasticsearch API Keys (elasticsearchAPIKey setting)
+  - esproxy - first version, see https://arkime.com/esproxy
+
+2.7.1 2020/12/01
+  - release - glib 2.66.2, curl 7.73.0, nghttp2 1.42.0
+  - wise - fix UI queries hanging
+  - viewer - fix anonymous user settings not saving
+  - viewer - fix lastUsed time not always saving to ES
+  - capture - new packet dedup feature https://arkime.com/settings#packet-deduplication-settings
+  - capture - close pfring on exit (issue #1538)
+  - capture - fix http2 parsing crash
+  - db - Moloch to Arkime text fixes
+
+2.7.0 2020/11/18
+  - NOTICE - Requires ES 7.4 or newer
+  - NOTICE - Moloch to Arkime rebranding in UI, everything else still Moloch
+  - all - ES 7 updates, fix most depreciated warnings (mappings/templates still remain)
+  - viewer - fix mpls decoding
+  - viewer - new themes and logo selection
+  - capture - fix http CONNECT response parsing
+  - capture - New pcap-over-ip reader support
+  - db - can import gz files directly now
+  - db - fix issues with version importing
+
+2.4.2 2020/11/10
+  - NOTICE - db.pl upgrade is required
+  - NOTICE - this is the last version to support ES 6
+  - release - node 12.19.0
+  - viewer - support utf8 chars in content-disposition
+  - viewer - add capture process restart to timeline graphs
+  - viewer - add "bookmarks"
+             apply a view's expression to the search input without issuing a query
+  - viewer - fix anonymous users settings not being saved
+  - viewer - share hunts between users
+  - viewer - move all common client bundling, scripts, and npm modules to top level
+  - viewer - display business hours on sessions timeline graph
+  - viewer - fix multi mpls header decoding
+  - viewer - fix viewer crashing when pcap file not available
+  - viewer - new getSessionBySearch setting
+  - viewer - decode vxlan packets better
+  - viewer - add help icon
+  - viewer - added startTime and runningTime capture stats
+  - capture - QUIC version 5x detection
+  - capture - smtp decoding handles clients that break utf8 section incorrectly
+  - capture - fix a json parsing fail would cause next json parse to fail even if good
+  - capture - support 0x6558 Ether Bridging
+  - wise - threatstream improvements when using the sqlite db
+  - db - fix rm-node to delete over 10k items, and bad count display
+  - tests - use our oui/rir files
+
+2.4.1 2020/09/28
+  - NOTICE - db.pl upgrade is required
+  - NOTICE - the elasticsearch and usersElasticsearch variables must start with http:// or https://
+  - release - node 12.18.4
+  - viewer - fixed export pcap from actions menu not working
+  - viewer - capture stats/graph now uses regex instead of wildcard
+  - viewer - support -reindex indices
+  - viewer - log more info when can't open a file
+  - viewer - lastpass boxes removed
+  - viewer - can now edit ILM values from ES Admin tab if ./db.pl ilm has been used previously
+  - viewer - handle hunts with bad regex better
+  - viewer - change capture stats default length to 200
+  - viewer - fix password change with aes256Encryption turned on
+  - viewer - handle hunts when nodes are down better
+  - wise - UI improvements
+  - wise - theatstream mode sqlite3 no longer copies the db, use sqlite3-copy for old behaviour
+  - parliament - show bits instead of bytes
+  - db - new reindex command
+  - capture - http2 header fields were not always indexed correctly
+  - capture - fix g_hash_table_contains warning
+  - capture - rules can use special ip values ipv4 and ipv6 now
+  - moloch_update_geo.sh - fix possible security issue
+
+
+2.4.0 2020/08/25
+  - NOTE - RHEL/Centos 6 is no longer supported, Node 12 required
+  - NOTE - New encoding of packetPos, set gapPacketPos=false for old encoding
+  - NOTE - 2.4.x will be the last versions to support ES 6
+  - release - node 12.18.2, glib 2.64.5, curl 7.72.0
+  - release - Ubuntu 20 support
+  - viewer - aes256Encryption now defaults to true
+  - viewer - added a clear cache button to ES Admin tab
+  - viewer - quote expressions with [ or ] in them
+  - viewer - add button to only show data nodes on ES Nodes tab
+  - viewer - files tab can now show the packet pos encoding
+  - viewer - ES Indices tab can now show the avg doc size per index
+  - viewer - ES Nodes tab can now show shards and segments per node
+  - capture - http2 decoding for PRI * h2 sessions
+  - capture - set http2 protocol when alpn is h2
+  - capture - upgrade h2c http2 decoding
+  - capture - no longer use internal libpcap function
+  - capture - simple writer supports maxFileTimeM (PR #1506)
+  - capture - new packetPos encoding saves 10%-20% overall ES space
+  - capture - remove old disk writer methods, use simple or simple-nodirect now
+  - wise - simple UI
+  - wise - support json file format config files
+
+2.3.2 2020/06/29
+  - NOTE - 2.3.x will be the last version to support RHEL/Centos 6
+  - release - node 10.21.0
+  - capture - minor tcp dns parsing performance improvement
+  - capture - refactor some code to be more type safe
+  - capture - deal with bad utf8/puny in dns and altnames
+  - viewer - warn at starting about missing ./vueapp/dist/index.html
+  - viewer - can now use db:<dbFieldName> in expressions (PR #1463)
+  - viewer - if esAdminUsers isn't set, ES Admin tab now shows up for admins
+  - viewer - ES Nodes can display molochzone attribute now
+  - viewer - fixed some Users tab issues
+  - viewer - fix percentage sorting on ES Recovery tab
+  - viewer - "right click" actions can how show text in menu with fetch actionType
+  - viewer - "Reverse DNS" menu option on ips
+
+2.3.1 2020/05/27
+  - all - Lots of changes to support node 12 in the future (thanks rnbwdsh)
+  - viewer - fix bug where the next query after an empty query might hang the UI
+  - viewer - use the same eslint as the UI & parliament, lots of lines changed
+  - viewer - can now modify or delete a view from the popup
+  - viewer - fixed so non admins can cancel their searches again
+  - viewer - fixed columns not always loading with views
+  - viewer - when user creates a view it will auto switch
+  - viewer - does basic ip validation in queries
+  - viewer - fixed users tab header being hidden
+  - capture - fixed out of bounds read in smtp parsing
+  - capture - Lowered the default number of ES retries to 2, added new
+              esMaxRetries setting
+  - wise - upgraded sqlite version and changed from hashtable to Map (thanks rnbwdsh)
+  - db.pl - The info command will now display estimate for how many days can be stored
+
+2.3.0 2020/05/06
+  - release - CyberChef 9.16.2, node 10.20.1, daq 2.0.7
+  - viewer - set content-type for cyberchef files
+  - viewer - add support for caTrustFile to addUser and multies
+  - viewer - can now select to show any integer field in graphs, set on the settings page
+  - viewer - graph/header can now be pinned to not scroll off page
+  - viewer - most navbars can be collapsed and hidden
+  - viewer - mouse over in graphs now show total values too
+  - viewer - fixed left/right keys not working in search bar after visiting stats page
+  - viewer - support cancel for multies
+  - viewer - cleaned up some of the Help docs
+  - capture - new parsers arp, bgp, igmp, isis, lldp, ospf, pim,
+  - capture - protocol parsing code has been refactored, can now write parsers
+              of ethernet and other ip protocols
+  - capture - new disableParsers, default of arp.so
+  - capture - new unkEthernet, unkIpProtocol protocols
+  - capture - support QUIC version 46
+  - capture - new esBulkQuery setting to override the /bulk call
+  - capture - added some more lua examples (thanks Antipokemon)
+  - wise - threatstream fixes to be nicer to the sql database
+  - all - switch most ES apis to typeless format
+
+2.2.3 2020/03/09
+  - viewer - Experimental treemap view in spigraph
+  - viewer - Hunts now retry talking to failed remote nodes
+  - viewer - Completed Hunts have a repeat button
+  - viewer - Fix some Hunt stat and display issues
+  - viewer - Fixed Hunts/Tags working with ILM
+  - viewer - Fixed notifier issues and issue #1365
+  - viewer - Increase navbar contrast
+  - viewer - Spiview should be faster loading data
+  - viewer - Debug now prints out config vars like capture
+  - release - Fix lua.so not being included with builds
+  - capture - Fix "-r -" not working
+  - parliament - Ignored issues should remain unless deleted
+  - db - Can set sessions refresh interval
+
+2.2.2 2020/02/18
+  - release - node 10.19.0
+  - capture - fix SYN retrans handling
+  - capture - New tcphealthcheck plugin (thanks fj604)
+  - capture - support communityId field in rules/wise
+  - capture - fixed drop stats for long running systems
+  - viewer - Fix decode crash (thanks mammo0)
+  - viewer - experimental pie chart in spigraph
+  - viewer - experimental table view in spigraph
+  - viewer - fix viewer crash when hunting fake sessions (issue #1374)
+  - viewer - fix capture stats sort
+  - viewer - new accessLogFormat, accessLogSuppressPaths settings to
+             better control logging (issue #1375)
+  - viewer - do a better job decoding http 100 continue msgs
+  - decryptPcap.js - can now decrypt Moloch encrypted pcap files to stdout
+  - s3 - Fixes the problem where the s3 token expires during a capture (issue #1370)
+  - s3 - more logging on errors
+  - s3 - new s3Host setting (thank jc2k)
+  - all - debug can be set in config file, used if no command line debug args
+
+2.2.1 2020/01/21
+  - capture - fix --skip not working with ES 7.x
+  - capture - update TLS ciphers
+  - capture - increase offlineDispatchAfter default to 2500
+  - capture - cert decode publicAlgorithm and curve
+  - db - optimize-admin doesn't wait for other optimizations to finish
+  - lua - save/pre_save callbacks, can now get most fields
+  - viewer - fix viewer notifiers (issue #1361)
+
+
+2.2.0 2020/01/13
+  - NOTE - Elasticsearch 6.7.x is no longer supported
+  - NOTE - MaxMind now requires an account, set up your geoipupdate script
+           https://molo.ch/faq#maxmind
+
+  - release - node 10.18.1, yara 3.11.0, curl 7.68.0
+  - release - Configure now installs elasticsearch 7.5.1
+  - viewer - New aes256Encryption option to upgrade encryption, all
+             viewers must be on 2.2.0 or later before upgrading
+  - viewer - shrink operation deletes old index now
+  - viewer - Querying was sometimes limited to 20000 items (or less)
+  - viewer - Sending sessions between clusters didn't allow pcap to be viewed
+             on receiving side
+  - viewer - Intersection export allows editing of fields
+  - viewer - Panning graph left/right allows selection of how much
+  - viewer - Refresh interval on spigraph page increments time (if it's a date range)
+  - capture - geoLite2ASN and geoLite2Country are now semicolon separated
+              lists.  The first one that exists will be used or warning
+              printed.  To disable warning set to blank.
+  - capture - disable the 100-Continue feature of curl to reduce bulk errors
+  - capture - smtp parse now maps a few encodings to standards glib understands
+  - s3 - support maxFileTimeM
+  - db - support creating ILM policies and assigning them for sessions2 and history
+  - db - new optimize-admin that only optimizes admin indices
+  - parliament - Click on ES health goes to ES Nodes tab
+
+2.1.2 2019/12/16
+  - capture - no longer check in configure scripts, use autoreconf (thanks martinpaljak)
+  - capture - new http header raw callback for plugins (thanks pjsg)
+  - lua - Improvements and new sample script (thanks pjsg)
+  - viewer - more cyberchef fixes
+  - viewer - increased timeout on indexing
+  - viewer - show menu/protocol column on sessions page even if there are no
+             visible columns (issue #1337)
+  - parliament - make sure good config before writing (issue #1181)
+
+2.1.1 2019/12/09
+  - release - cyberchef 9.11.7
+  - wise - fix view duplication when reload tagger file (#1315)
+  - capture - string fields created with wise/custom-fields are now assumed utf8
+  - capture - term signal handled better
+  - s3 - handle longer tokens and path vs host access
+  - viewer - support -o option to override config file like capture has
+  - viewer - new "ES Admin" tab, enable with esAdminUsers= in config.ini
+  - viewer - Hopefully fix cyberchef integration on all browsers
+  - viewer - better shrink index support for viewing pcap
+  - viewer - anonymous should work better for more features
+  - viewer - work around ES slow _count API in 7.x
+  - viewer - hunts support views better
+  - db - new warmkind option for specifying what units the warm number is in
+  - db - fix versionNumber printing
+
+2.1.0 2019/11/19
+  - NOTE: All viewers must be 2.1 or later for them to communicate.  If not
+          upgrading at once set s2sSignedAuth=false in default section of config.ini
+  - release - node 10.16.3, curl 7.66.0, glib 2.59.0, libpcap 1.9.1
+  - release - remove ubuntu 14 builds
+  - release - initial centos8 build
+  - db - new shrink command
+  - db - new --gz option to compress backups
+  - capture - support named pipes better (issue #1169)
+  - capture - New email.smtpHello field
+  - capture - fields created with wise/custom-fields are now set across
+              linked sessions by default now
+  - capture - deal with extra long config values in more places
+  - capture - snf improvements
+  - viewer - default max aggregation size is 10000 to work with ES 7.x OOTB,
+             new maxAggSize setting
+  - viewer - added right-click replacer for %DBFIELD% (thanks tlacuache)
+  - viewer - display JA3s and hassh
+  - viewer - support file expression in more places (issue #1172)
+  - viewer - fix files date display (issue #1164)
+  - viewer - csp header support
+  - viewer - Fix some XSS/rXSS by setting correct content type
+  - viewer - Improve permission checking
+  - viewer - Use RE2 for regex
+  - viewer - shortcuts can be locked from changes
+  - wise - switch to ioredis implementation so clusters/sentinel works
+  - s3 - many fixes (thanks pjsg)
+  - s3 - support compressing pcap when s3WriteGzip is set to true (thanks pjsg)
+  - s3 - can fetch data from metadata service (thanks pjsg)
+
+2.0.1 2019/09/09
+  - release - cyberchef 9.4.0
+  - capture - label TLS 1.3 sessions correctly (issue #1137)
+  - capture - New simpleMaxQ setting to control max disk Q
+  - capture - http CONNECT method will now classify payload (issue #1153)
+  - capture - Initial dtls support
+  - viewer - cancel current ES query on new query
+  - viewer - fix connections page timezone
+  - viewer - fix not auto quoting all expressions (issue #1146)
+  - viewer - fix security warnings
+
+2.0.0 2019/08/19
+  - NOTICE: This versions requires ES 6.7.x (6.8.2+/7.3+ recommended) or later
+  - NOTICE: db.pl upgrade is required, see https://molo.ch/faq#how_do_i_upgrade_to_moloch_2
+  - release - cyberchef 8.30.0, node 10.16.2, yara 3.10.0
+  - release - include sample headers parsing and turn them on by default
+  - release - easybutton supports osx
+  - all - Fix some elasticsearch deprecation warnings
+  - all - elasticsearch 7 support
+  - db - backup command now saves meta data so restore can do a rollback (thanks codesniffer)
+  - db - improve optimize to deal with connection closed better
+  - parliament - Can configure multiple of each type of notifier
+  - viewer - Can display pcap retention in Capture Stats tab
+  - viewer - Added uploadFileSizeLimit
+  - viewer - Can interact with users in multiES if usersElasticsearch is set
+  - viewer - Can just delete SPI
+  - viewer - Added shortcuts feature
+  - viewer - add bytes as a graphing choice
+  - viewer - support ip == ipv4 and ip == ipv6 expressions
+  - viewer - pivot dropdown option in spiview (issue #1135)
+  - viewer - optional millisecond display
+  - viewer - Support view parameter for unique/multiunique
+  - viewer - Support ES client auth and insecure better (thanks Scott)
+  - viewer - Lots of stats summing, avg, sorting fixes
+  - capture - Initial ipv6 gtp support
+  - capture - no longer send packet lengths to ES by default (enablePacketLen)
+  - capture - add truncated-pcap tag to sessions where all pcap isn't written
+  - capture - fixed ja3s mishandling of 10/11 extension types (thanks Norwegian Healthcare CERT)
+  - capture - fixed ja3 mishandling of 11 extension types (thanks Norwegian Healthcare CERT)
+  - capture - Added startsWith,contains,endsWith rule expression modifier
+  - capture - honor the caTrustFile directive (thanks Matt)
+  - capture - fix data bytes calculations for icmp/udp (thanks Brian)
+  - capture - initial vxlan support
+  - capture - Myricom/AFPacket improvements (thanks Scott)
+  - capture - updates to classifiers: telnet, mpls
+  - suricata - support timezones and slashes in signatures better
+  - suricata - support huge alert lines
+  - wise - support arrays for json elements
+
+1.8.0 2019/04/03
+  - NOTICE: This will be the last version to support ES 5
+  - NOTICE: db.pl upgrade is required
+  - all - support tokens for host.*/http.uri/http.useragent field
+  - viewer - should output csv with commas in fields correctly
+  - viewer - new Show Packets view in session detail
+  - viewer - map show xff countries
+  - capture - libfuzzer fixes
+  - capture - fix core on exit if a pcapDir doesn't exist (issue #1030)
+  - viewer - new elasticsearchTimeout var that is used with ES queries
+  - viewer - can now limit query time frame per user
+  - viewer - node stats now paginates correctly
+  - viewer - support hsts (issue #853)
+  - viewer - support simple range queries field == min-max (no spaces)
+  - viewer - Users page refactor
+
+1.7.1 2019/02/14
+  - NOTICE: db.pl upgrade is required
+  - viewer - upgrade to d3 v5 for connections page
+  - viewer - typeahead history for spigraph/connections
+  - viewer - stats tasks page has a num item selector now
+  - viewer - welcome message for new users
+  - viewer - save the last time a user used moloch
+  - viewer - two --debug will display why proxying traffic
+  - viewer - connections now uses ipv6.port and ipv4:port
+  - viewer - fix date/time picker timezone and input bugs
+  - wise - support json paths
+  - wise - improve alienvault loading
+  - capture - more tcpflags fields can be matched with rules
+  - capture - print more stats at exit with --debug
+  - capture - fix small bpf memory leak
+  - capture - rules can support most .cnt fields
+  - capture - fix OBR if cert has no serial
+  - capture - libfuzzer support and initial fixes
+  - parliament - add no alert cluster type
+  - parliament - remove selected acknowledged issues
+  - parliament - add help page
+
+
+1.7.0 2019/01/17
+  - NOTICE: db.pl upgrade is required
+  - release - node 8.15.0, cyberchef
+  - capture - new cert remainingDays field
+  - capture - new tcp initRTT field
+  - viewer - cron query notifications (issue #489)
+  - viewer - can't use es scroll api with "from" (issue #981)
+  - viewer - Export CSV uses the columns shown
+  - viewer - field history for search expression (issue #595)
+  - viewer - fix date/time picker not using user set timezone (issue #977)
+  - viewer - don’t display undefined or empty field values
+  - viewer - fix timezone parsing in session detail date field values
+  - viewer - show error if using an outdated browser (issue #980)
+  - viewer - export results intersection
+  - viewer - add clickable labels to the info column
+  - viewer - reset the width of the session table columns when switching back to the default
+  - parliament - search and page results on the issues page (issues #982 and #983)
+  - parliament - add a length of time threshold for “low packets” issues (issue #968)
+  - capture - Fixed corrupt file sequence numbers being used when
+              when ES is under heavy load
+  - capture - Fix importing more then 256 files at once not working correctly (issue #984)
+  - all - communityId support for tcp/udp (issue #966)
+  - capture - In live capture clean up sessions even if no packets are being received
+  - db - improve expire efficiency
+  - capture - fix elasticsearch classifier
+  - capture - for offline pcap honor umask when --copy is used (issue #976)
+  - viewer - Fix some rXSS, thanks Esben Sparre Andreasen of Semmle Security Research Team
+
+1.6.2 2018/12/07
+  - NOTICE: db.pl upgrade is required
+  - suricata - fix crash when signature name > 128 characters long
+  - suricata - fix severity parsing (again)
+  - capture - fix possible crash when exporting invalid utf8
+  - db - support new --shardsPerNode option
+  - viewer - don't issue search when closing the date/time pickers
+  - viewer - download packets src/dst bytes img
+  - viewer - option to show timezone with every timestamp
+  - viewer - added new user permissions (hideStats, hideFiles, hidePcap, and disablePcapDownload)
+  - parliament - add option to provide link to dashboard in alert notifications
+  - viewer - configure connection node/link popup data
+  - release - build snf plugin with screwdriver
+  - capture - fix tls parser infinite loop
+  - viewer - can customize fields in the info column
+  - viewer - new es recovery tab
+  - viewer - stats page shows when data is being loaded from server
+
+1.6.1 2018/11/06
+  - NOTICE: db.pl upgrade is required
+  - capture - ja3s support (issue #949)
+  - capture - hassh support (issue #950)
+  - capture - simpleKEKId can be a template
+  - all - Certificate org names can be an array now
+  - wise - reverse dns supports servers setting
+  - all - new written/unwritten stats to see how much Moloch has written or
+          not written to disk
+  - all - don't index packet positions or packet lengths in ES
+
+1.6.0 2018/10/29
+  - NOTICE: db.pl upgrade is required
+  - release - glib 2.56.2, yara 3.8.1, curl 7.61.1, lua 3.3.5, node 8.12.0
+  - db - expire checks min lastPacket in each session2 like curator, not just
+         based on name
+  - wise - support any field for ES WISE source
+  - viewer - packet search (hunt)
+  - viewer - admins can see forced expression for users in history
+  - viewer - option to add sessions table column configuration to a view
+  - viewer - files and stats tables can be customized
+  - suricata - parse severity
+  - capture - new _dontCheckYara rule ops
+  - parliament - add --debug option
+  - parliament - add --dasboardOnly flag
+  - capture - set vlan field for afpacket
+  - capture - new setting parseHTTPRequestHeaderAll, which will parse ALL request
+              headers not already parsed into 1 ES field (pr #914)
+  - capture - new setting parseHTTPResponseHeaderAll, which will parse ALL response
+              headers not already parsed into 1 ES field (pr #914)
+  - capture - new setting parseSMTPHeaderAll, which will parse ALL email headers
+              not already parsed into 1 ES field (pr #914)
+  - capture - new setting parseDNSRecordAll, which will parse a full DNS record
+              into multiple new ES fields (pr #914)
+  - viewer - show shortcuts on shift
+  - capture - initial gtp tunnel support (issue #926)
+  - wise - new wiseLogEvery to control how often plugin logs (0 disables)
+  - capture - experimental autoGenerateId config to use ES auto generated ids
+  - viewer - Ability to download files based on hash (pr #927)
+  - viewer - Can resize/save columns (issue #909)
+  - multiviewer - Can save user settings and such (pr #935)
+  - viewer - Can share views with all other users
+  - db.pl - New backup/restore commands, saves everything but sessions
+
+1.5.3 2018/09/10
+  - release - libpcap 1.9.0
+  - all - new hourly[2348]/hourly12 rotateIndex
+  - all - deal with talking to multiple wise servers better
+  - all - --insecure option
+  - all - use package-lock.json so all builds use the same packages
+  - viewer - fix some spiview display issues (dns ip, email headers)
+  - viewer - fix upload command tags (issue #888)
+  - viewer - aes-256-ctr: fix issues decoding larger files
+  - viewer - set rejectUnauthorized for ES connections (issue #894)
+  - viewer - fix some payloads not displaying for css reasons
+  - viewer - added zoom buttons to connections
+  - viewer - keyboard shortcuts
+  - capture - require gnu99 supporting compiler
+  - capture - if single tcp data packet left at save time, try and classify it (issue #880)
+  - capture - for live captures prevent out of order stats records
+  - capture - aes-256-ctr: iv is 12B, limit maxFileSizeG to 64G, dek is more random
+  - capture - Added corrupt setting to saveUnknownPackets
+  - capture - new -o option to override config file from command line
+  - capture - trim leading/trailing whitespace from config options
+  - capture - new --nostats option to stop stats from being sent to ES
+  - capture - fix http socket leak on errors
+  - capture - new -F option to specify files that contain a list of pcap files to process
+  - capture - new --reprocess option that won't create a new file entry (but
+              will duplicate SPI data)
+  - capture - add IPPORT_DROPPED count to stats log
+  - capture - fix some possible bad memory reads in oracle/radius/http parsers
+  - capture - fix some possible integer overflow issues
+  - capture - fix tcp sequence number issues
+  - parliament - uses Vue now
+  - parliament - support email alerts
+  - parliament - new edit slider to show edit buttons
+  - parliament - many improvements how issues work
+
+1.5.2 2018/07/26
+  - capture - new custom-fields section
+  - viewer - new custom-views section
+  - capture - fix for inplace pcap ingestion not displaying pcap in viewer, introduced in 1.5.0
+  - capture - support QUIC version >= 40
+  - release - Build Ubuntu 18.04 version
+  - wise - fixed sources that didn't register at startup
+
+1.5.1 2018/07/23
+  - capture - fix ipv6 sctp hang
+  - viewer - added back many tooltips
+  - viewer - fix crash when node doesn't exist
+  - viewer - fixed some fields not showing up
+  - snf - new config snfFlags
+  - viewer - fix sorting by a column that isn't in all indices
+  - capture - memory leak fix
+  - suricata - keep alerts for suricataExpireMinutes setting
+
+1.5.0 2018/07/16
+  - BREAKING: wiseCache redis name changes
+  - viewer - sessions, spiview, spigraph, connections, help, users, history pages implemented
+             in Vue instead of AngularJS
+  - viewer - split stats capture graphs/stats into 2 tabs
+  - viewer - stats now has sort option
+  - capture - new maxTcpOutOfOrderPackets setting, default 256
+  - capture - drophash supports v6 and saving
+  - wise - support talking to wise over https, use wiseURL
+  - capture - basic mqtt parsing
+  - capture - rules reload without restarting
+  - viewer/db - new hide-node/unhide-node commands to hide commands in capture stats
+  - viewer - New queryAllIndices
+  - multiviewer - no longer need to have the same rotateIndex everywhere
+  - capture - initial saveUnknownPackets support
+  - capture - new interfaceOps for ops per interface
+  - capture - new filenameOps for ops per filename (issue #857)
+  - s3 - use 1.0 field names
+  - viewer - fix a case when decoding failed
+  - all - ESP now has first packet capture if trackESP is set
+  - capture - magicMode remove molochmagic and added both mode
+  - wise - initial splunk source
+  - capture - new suricata plugin
+  - wise - [right-click] with no colon now loads directly from wise.ini
+  - capture - decode dns punycode into dns.host, dns.puny has original
+  - capture - yaraEveryPacket (default true) when false only does first packets
+  - capture - yaraFastMode (default true) when false turns off fast mode
+  - viewer - switch to javascript png implementation
+  - all - added some GRE erspan support
+  - viewer - support gt/lt queries for ip
+  - capture/wise - can now configure what fields map to what wise queries and
+                   send almost any field (issue #840)
+  - all - added used space stat
+  - all - changed free space stat to use 1000 based units
+  - viewer - removed AngularJS, all pages implemented in Vue
+  - capture - hsrp classify
+
+1.1.1 2018/05/31
+  - all - fix http.statuscode
+  - capture - fix _dropByDst/_dropBySrc crash
+  - capture - tcpflag are always counted (issue #849)
+  - viewer - fix 10k sessions.json failure
+
+1.1.0 2018/04/30
+  - all - basic sctp capturing, no decoding (issue #828)
+  - all - initial unencrypted 802.11 Data Frame support (issue #834)
+  - db - new segments option to expire and optimize
+  - release - curl, node, cyberchef
+  - viewer - http.uri and host* allows pasting a URL and doing the right thing (pull #831)
+  - capture - New logHTTPConnections setting (pull #749)
+  - capture - new wiseExcludeDomains setting, used before sending to wiseService (issue #340)
+              defaults to ".in-addr.arpa;.ip6.arpa"
+  - wise - full ipv6 support
+  - capture - basic sccp classify
+  - all - initial frame relay support (issue #838)
+  - all - initial 4 over 6 and 6 over 4 support
+  - viewer - support fields=id for sessions.csv (issue #839)
+  - reindex2 - added --pause option
+  - viewer - more stats page fixes
+
+1.0.0 2018/04/05
+  - db - always update stats/dstats indices for now
+  - parliament - fix es drop error msg
+  - tests - make server everything has started before running tests
+
+1.0.0-rc2 2018/03/29
+  - viewer - Change default spiDataMaxIndices to 4 everywhere
+  - viewer - work around for ES 6 issue https://github.com/elastic/elasticsearch/issues/27740
+  - capture - fixed netflow plugin
+  - tests - initial parliament tests
+
+1.0.0-rc1 2018/03/20
+  - viewer - minor stats page fixes
+  - release - new top level package.json/node_modules to make package smaller
+
+1.0.0-beta3 2018/03/15
+  - viewer - stats page implemented in Vue instead of Angular
+  - capture - some code clean and better thread safe counters
+  - viewer - convert field names in saved column sets from pre 1.0
+
+1.0.0-beta2 2018/03/08
+  - capture - decode some dhcp
+  - capture - tag a tls session with cert:self-signed
+  - capture - reload geo, rir, yara and oui files without restarting (issue #692)
+  - capture - remove yara 1.x support
+  - viewer - cron jobs now use the timestamp time and not last packet time when choosing sessions to look at
+             this means delay is shorter, although when upgrading to 1.0 some sessions will be not looked at.
+
+1.0.0-beta1 2018/02/20
+  - capture - calculate sha256 too (set supportSha256 true)
+  - wise - support sha256 lookups
+  - capture - fix disable fields
+  - capture - src/dst ip/port can be used to trigger rules now
+  - capture - ip fields in rules can now be CIDR
+  - capture - simple writer now flushes after 10 seconds of no writing
+              there still can be pagesize bytes unwritten (issue #777)
+
+1.0.0-alpha2 2018/01/31
+  - Read alpha1 below
+  - release - correct geo files
+  - capture - set default geo file path
+
+1.0.0-alpha1 2018/01/26
+  - NOTICE: Supported ES Versions: 5.6.x, 6.x (for new installs)
+  - NOTICE: hasheader for email/http for old sessions will not be migrated
+  - all - rename all field names
+  - all - no more analyzed ES fields, everything is a keyword field
+  - all - full ipv6 support
+  - all - tags index removed, tags/hasheader stored as first class fields
+  - all - new reindex2 script to move from pre 1.0 to 1.0
+  - capture - http uri field no longer starts with // (issue #732)
+  - capture - use maxminddb instead of geoip now (issue #771)
+  - all - Country codes are now 2 letters instead of 3 letters
+  - release - node 8.9.4
+
+
+0.50.1 2018/03/29
+  - NOTICE: Supported ES Versions: >= 5.5.0, 6.x is NOT supported
+  - release - upgrade curl, yara, glib
+  - viewer - sessions.csv handle multiple fields parameters
+  - parliament - better dismissing
+  - all - new hourly6 rotateIndex, for every 6 hours
+  - parliament - first version of alerts
+  - parliament - rename server.js to parliament.js
+  - wise - trim spaces after splitting config values
+  - capture - better pop3 detection
+  - capture - correctly lowercase user
+  - release - added --install to easybutton (issue #812)
+  - capture - basic memcache classify
+  - viewer - disable TLS 1.0
+  - viewer - ES scrolling should be much faster
+
+
+0.50.0 2018/01/24
+  - NOTICE: Supported ES Versions: >= 5.5.0, 6.x is NOT supported
+  - viewer - Fixed CSV export of fields within objects (issue #790)
+  - capture - Retry http requests on connect failures
+  - capture - better SLL pcap support (issue #791)
+  - capture - icmp code and type were swapped
+  - viewer - shards tab can now exclude/include nodes/ips to move shards around
+  - capture - removed ES check for http.compression since on default in ES 5
+  - capture - clean up sockets better
+  - db.pl - now default to a max of 24 shards
+  - parliament - initial display of detected issues
+  - parliament - move all calls behind /parliament to make easier to reverse proxy
+  - viewer - users forceExpression handles special characters correctly again
+
+0.20.2 2018/01/04
+  - NOTICE: Supported ES Versions: 2.4.x, > 5.3.1, 6.x is NOT supported
+  - viewer - upgrade elasticsearch-js
+  - capture - new --host commandline option to specify how viewers should talk to host
+  - capture - added classify: dhcp, dhcpv6, splunk, isakmp, aruba-papi
+  - capture - improved classify: bitcoin, ntp, ssdp
+  - capture - index first N (default 256) bytes of post bodies, controlled by maxReqBody setting
+  - capture - more stats on packet processing/failures
+  - viewer - cleanup sessionErro
+  - viewer - remove dead code
+  - tests - more viewer tests
+  - viewer - upgrade Cyberchef to 6.8.0
+  - capture - basic mpls stripping (issue #779)
+  - viewer - start of esshards tab in stats
+  - parliament - first version (can install with Configure --parliament)
+  - wise - can now install with Configure --wise
+  - release - node 6.12.3
+
+0.20.1 2017/11/06
+  - NOTICE: Supported ES Versions: 2.4.x, 5.1.2, 5.2.x, > 5.3.1, 5.4.x, 5.5.x, 5.6.x
+  - viewer - graph hover now respects timezone setting (issue #757)
+  - capture - decode icmp type/code (issue #751)
+  - viewer - upgrade Cyberchef to 6.4.5
+  - viewer - es indices tab (#761)
+  - viewer - es tasks tab (#763)
+  - capture - ssh parser crash fixed (introduced in 0.20.0)
+
+0.20.0 2017/10/31
+  - NOTICE: Supported ES Versions: 2.4.x, 5.1.2, 5.2.x, > 5.3.1, 5.4.x, 5.5.x, 5.6.x
+  - NOTICE: db.pl upgrade is required
+  - capture - added --packetcnt from @jmd1212
+  - capture - handle monitor directory being empty
+  - capture - basic fbzero parser as quic
+  - capture - pjl, dcerpc detection
+  - release - on ubuntu, plugins weren't loading dependencies correctly
+  - viewer - made number of packets displayed setting accurate
+  - release - move node install from release to easybutton (issue #720)
+  - release - install ES 5
+  - capture - initial SMTP BDAT support
+  - viewer - initial history support
+  - capture - new advanced setting maxMemPercentage that will abort capture if reached
+  - capture - basic rip, nzsql detection
+  - capture - improved quic, mysql detection
+  - capture - plugins can now replace how SPI data is sent to ES
+  - viewer - fixed right client menu not working (issue #740)
+  - viewer - add/remove tags update tag count (PR #756)
+  - viewer - support sessions resize better
+  - release - use screwdriver to build and test
+  - release - upgrade node version
+  - viewer - fix EXISTS! being reformatted (issue #747)
+  - viewer - Don't allow * by itself in expressions anymore, must use EXISTS!
+  - viewer - removed babel, newer browsers required
+
+0.19.2 2017/08/25
+  - NOTICE: Supported ES Versions: 2.4.x, 5.1.2, 5.2.x, > 5.3.1, 5.4.x, 5.5.x, 5.6.x
+  - NOTICE: Requires wiseService upgrade if using wise
+  - capture - ja3 support (https://github.com/salesforce/ja3/) (issue #706)
+  - viewer - spi view column sets (issue #713)
+  - viewer - remove jade dependency since using pug now
+  - release - node 6.x
+  - viewer - fix world map button (issue #724)
+  - tests - viewer tests are updated and all passing again
+  - viewer - most session detail labels now have menus (issue #723)
+  - s3 - fixed deadlock (issue #716)
+  - wise - only allow 4096 waiting sessions
+  - viewer - add top 10 countries to map (#564)
+  - viewer - type ahead improvements, disable by default for multiviewer
+  - snf - fix build (issue #719)
+  - viewer - abbreviate large units for data bytes (issue #680)
+  - viewer - add href to nav tab links (issue #651)
+  - viewer - save spiview fields (issue #715)
+  - easybutton - Upgrade yara, glib, curl versions
+  - viewer - session columns are resizable (issue #676)
+  - wise - ja3 support
+  - capture - fixed capture crash when wiseService is restarted
+  - release - build a better NOTICE file for binary releases
+  - wise - don't crash on "null" json values
+  - viewer - decode Basic auth values
+  - viewer - ES scrolling should work better
+
+0.19.1 2017/07/13
+  - NOTICE: Supported ES Versions: 2.4.x, 5.1.2, 5.2.x, > 5.3.1, 5.4.x
+  - viewer - stats bytes human readable format
+  - capture - fix wise plugin crash
+  - viewer - handle corrupt theme
+  - capture - fix quic parser crash
+  - release - libyaml as a dependency
+
+
+0.19.0 2017/07/11
+  - NOTICE: Supported ES Versions: 2.4.x, 5.1.2, 5.2.x, > 5.3.1, 5.4.x
+  - viewer - remove old UI
+  - viewer - CyberChef integration (must always add hex decoding)
+  - viewer - spigraph sort and refreshing improvements
+  - viewer - spiview fixed unique malform url
+  - viewer - stats allow comma separated list
+  - capture - rulesFiles and rules support
+  - capture - fixed daq building
+  - viewer - ES scrolling didn't work (issue #697)
+  - easybutton - Upgrade yara, glib, geoip, curl versions
+  - capture - fixed writer crash with --copy (issue #711)
+  - viewer - lots of stats tab fixes (issue #629,#655)
+  - viewer - setting for query on page load (issue #599)
+  - viewer - don't sort unsortable columns (issue #593)
+  - viewer - clipboard fixes (issue #707)
+
+0.18.3 2017/05/25
+  - NOTICE: Supported ES Versions: 2.4.x, 5.1.2, 5.2.x, > 5.3.1, 5.4.x
+  - viewer - Other decodings (issues #684, #670)
+  - viewer - Text lineup (issue #598)
+  - wise - track average running time
+  - viewer - session graph uses timezone setting
+  - viewer - fixed cron query creation with forwarding failures
+  - viewer - new serverSecret instead of passwordSecret for S2S
+  - viewer - csv export uses visible columns in session table (issue #601)
+  - viewer - stats page improvements (issue #682)
+  - viewer - do a better job on quoting expressions (issue #694)
+  - viewer - remove duplicate TLS section
+  - viewer - back button works better with new UI
+  - viewer - fixed connections query size (issue #685)
+  - viewer - Real SPA (issue #664)
+  - viewer - Align email header (issue #690)
+  - viewer - Fixed email query generation (issue #689)
+  - viewer - spigraph copy/paste (issue #646)
+  - db - handle _optimize vs _forcemerge
+
+0.18.2 2017/04/16
+  - NOTICE: Supported ES Versions: 2.4.x, 5.1.2, 5.2.x, > 5.3.1, 5.4.x
+  - capture - New snapLen variable, by default 16384
+  - release - Configure improvements
+  - release - ethtool startup commands moved to moloch_config_interfaces.sh
+  - viewer - custom themes
+  - viewer - fix clickable session field off-focusing too easily
+  - viewer - can cancel spiview loads (issue #637)
+  - viewer - expose session length in pagination select box (issue #677)
+  - viewer - fix spiview not updating (issue #656)
+  - viewer - type ahead fixes/dismiss (issue #591)
+  - viewer - apply search expression to url (issue #649)
+  - viewer - display array values in sessions correctly (issue #625)
+  - viewer - fix broken node display in stats (issue #672)
+  - viewer - permalink fixes (issue #673)
+  - viewer - spigraph field typeahead fixes (issues #647)
+  - viewer - connections field typeahead fixes (issues #675)
+  - viewer - display when packets are rendering
+  - viewer - make sorting icons consistent
+  - viewer - connections tab links are rendered correctly (issue #641)
+  - viewer - make sure connections popup renders inside view (issue #644)
+  - capture - support ES basic auth (issue #679)
+  - release - Configure supports multiple interfaces
+  - release - only use systemd files if systemctl and /etc/systemd exists
+
+0.18.1 2017/03/28
+  - NOTICE: Supported ES Versions: 2.4.x, 5.1.2, 5.2.x (5.3.0 is NOT supported)
+  - release - node 4.8.1, lua 5.3.4, curl 7.53.1, glib2 2.52.0
+  - capture - handle certs with after dates before the before date
+  - capture - actually truncate urls, previous fix didn't work (issue #458, #667)
+  - capture - handle certs with pre epoch times
+  - capture - more magicMode basic detections
+  - db - Handle timeouts and nodeNames better with upgrading from db version 30 to 34
+  - capture - fix race condition when quitting and processing unsaved sessions
+
+0.18.0 2017/03/21
+  - NOTICE: Upgrading to 0.18 requires an outage for db.pl upgrade (~5 min)
+  - NOTICE: Must upgrade wiseService BEFORE upgrading moloch-capture.
+            New 0.18.0 wiseService can be used with older moloch-capture.
+  - NOTICE: db.pl upgrade REQUIRES *ALL* moloch-capture to be down
+  - NOTICE: Supported ES Versions: 2.4.x, 5.1.2, 5.2.x (5.3.0 is NOT supported)
+    ES 5 users READ: https://molo.ch/faq#how_do_i_upgrade_to_es_5x
+  - NOTICE: 0.18.0 has a new look and feel. Some features have been added, removed,
+    or temporarily are missing.  Feedback using slack or github issues welcome.
+  - wise - md5 lookups now associated with contentType
+  - wise - virustotal support
+  - capture - contentType now sent to wise for md5 lookups
+  - db - all indices except sessions-* are reindex for ES5 support
+  - capture - all readers must use batch interface
+  - multi - fixed tags for new ui /detail and added tests
+  - viewer - files tab uses new ui
+  - viewer - users tab uses new ui
+  - viewer - stats tab uses new ui (/stats.old available temporarily)
+  - viewer - sessions tab uses new ui (/sessions.old available temporarily)
+  - viewer - newUI setting removed
+  - viewer - spiview tab uses new ui (/spiview.old available temporarily)
+  - viewer - connections tab uses new ui (/connections.old available temporarily)
+  - capture - pcapWriteMethod=simple-nodirect uses the simple writer without direct
+              writes.  Required for some file systems like zfs
+  - viewer - spigraph tab uses new ui (/spigraph.old available temporarily)
+  - capture - tpacketv3 handles multiple interfaces correctly (issue #658)
+  - easybutton - singlehost and config removed, build remains for now
+                 make install & make config should work
+  - capture -
+
+0.17.1 2017/01/30
+  - NOTICE: ES 2.4 or ES 5.1.2 required (ES 5.x isn't recommended for production yet)
+    ES 5 users READ: https://molo.ch/faq#how_do_i_upgrade_to_es_5x
+  - NOTICE: Can only update directly from Moloch 0.11.1 or later
+  - capture - handle missing syn/ack better
+  - capture - better mongo detection
+  - db - dstats_2 and stats_v1 now use date for time for kibana support, also prepares for ES 5 upgrade
+  - capture - some arm64 fixes (issue #584)
+  - viewer - new settings page
+  - capture - tpacketv3 no longer requires a bpf
+  - capture - pfring uses batch packet api
+  - capture - fix libpcap multiple interface crash (issue #610)
+  - release - Configure improvements
+
+0.17.0 2017/01/05
+  - NOTICE: npm update required
+  - NOTICE: ES 2.4.x required
+  - NOTICE: Last version that can be updated directly from Moloch 0.11.0 or earlier
+  - viewer - New sessions UI (newUI=true)
+  - all - Initial ES 5.0 support (do not use in production!)
+  - all - Refactor many ES calls to remove depreciated syntax
+  - viewer - Handle multiple query parameters better
+  - WISE - basic elasticsearch source
+  - all - Initial pcap encoding support, variables
+    * simpleEncoding: aes-256-ctr or xor-2048
+    * simpleKEKId - The kek id to use from the keks section
+    * [keks] - A section with multiple kekid=passwords
+  - capture - Fixed yara 1.7 multithread crash (issue #568)
+  - capture - Handle frag gre with frag ip inside
+  - viewer - New Help UI (based on new ui)
+  - viewer - New bounding select box
+  - viewer - Fix clicking map not applying query expression
+  - db - New sync-files which does both add/rm missing faster
+  - viewer - Add column menus
+  - viewer - Fix reordering columns
+  - viewer - Fix unnecessary whitespace when copying values from session table
+  - viewer - Add IP:Port option to field menus
+  - viewer - Permalink adds "openAll=1" parameter
+  - capture - mysql tls parser
+  - capture - llmnr and mdns
+  - capture - version command line option prints library versions too
+  - release - GeoIP 1.6.9, curl 7.52.1, pcap 1.8.1, glib 2.50.2, node 4.6.2
+  - capture - Use inotify directly since glib2 monitor doesn't expose close write
+  - capture - support yara 3.5 (issue #521)
+  - capture - new --op option to set any field (issue #412)
+  - capture - added dontSaveSPI=1 support to tagger/wise to not save SPI data (issue #505)
+  - capture - basic kafka, dropbox-lan-sync detection
+  - capture - new scrubspi plugin
+  - viewer - Apply user setting timezone
+  - viewer - Add "EXISTS!" to search expression typeahead results
+  - viewer - split session spi data and pcap loading into two apis
+
+0.16.1 2016/11/28
+  - NOTICE: db.pl upgrade is required
+  - capture - out-of-order and acked-unseen-segment tags
+  - capture - initial pppoe support (issue #536)
+  - capture - new timestamp field when record written
+  - db - new duplicate firstPacket, lastPacket, ipSrc, ipDst, portSrc, portSrc to
+         make Kibana work better with moloch data.
+  - db - fix info command
+  - viewer - don't crash if we can't decode, still might not decode well though (issue #522)
+  - wise - threatstream sql capture importId and handle stripping hostname for lookups
+  - capture - new pcapReadMethod of tpacketv3 on linux
+  - capture - new option magicMode: libmagic, libmagicnotext, molochmagic, basic, none
+  - capture - The tpacketv3, libpcap* pcapReadMethod now batch packets before adding
+              to packet queues to reduce mutex lock contention
+  - wise - Support dos format tagger files
+  - capture - basic tacacs, flash-policy detection
+
+0.16.0 2016/10/14
+  - NOTICE: Requires node v4.x (development done with v4.6.0).  If upgrading, remove the
+            node_modules and run "npm install" in viewer and wiseService directory
+  - viewer - upgrade many packages
+  - wise - upgrade many packages
+  - easybutton - download prebuilt node 4.6.0
+  - capture - set accept-encoding for all requests (issue #542)
+  - capture - simple oracle parser
+  - viewer - cron jobs should work much better, unfortunately the delay (~11min)
+             before items are processed is longer (issue #546)
+  - capture - http passer now tags passwd= and pass= as http:password
+  - capture - running on ipv6 improvements (issue #545)
+  - capture - 0.15.1 broke antiSynDrop=false, now works again
+  - viewer - supports multiple --debug on command line to up level
+  - release - supports systemd and lua plugin, slightly more user friendly
+
+0.15.1 2016/10/05
+  - NOTICE: Last version to support node 0.10
+  - release - build pfring, daq, snf plugins
+  - wise - threatstream zip method broke in 0.15 (issue #534)
+  - wise - support url type
+  - viewer - read cert/key before dropping permissions (issue #504)
+  - all - tcpflag counting (issue #506)
+
+0.15.0 2016/09/14
+  - NOTICE: Requires ES 2.1 or later (recommend 2.4)
+  - capture - basic flap detection
+  - db.pl - fixed hourly expiration (issue #501)
+  - capture - detect tcp syslog, udp sip, tcp nsclient
+  - capture - handle syn/ack before or with no syn
+  - capture - support classifiers based on port
+  - capture - detect zabbix
+  - viewer - fixed missing stats data (issue #502)
+  - wise - optionally use external cache (issue #495)
+  - wise - threatstream can now use the opticlink db directly!
+  - capture - also record stats every 10 minutes
+  - viewer - stats can now show 5, 60, 10 minute stats
+  - viewer - make sure userNameHeader is set before trying to use, and warn if viewHost is not localhost
+  - viewer - better ipv6 header decoding
+  - capture - fixed multithread compressES=true crash (issue #524)
+  - capture - Myricom snf reader plugin support
+  - easybutton - ES 2.4.0
+
+0.14.2 2016/07/06
+  - NOTICE: 0.14.x will be the last version to support ES 1.x and ES 2.0
+  - viewer - limit autocomplete indexes searched (issue #479)
+  - db.pl - support setting shards and replicas for sessions
+  - capture - simple tds5 parser
+  - capture - simple krb5 parser
+  - capture - fix pfring stats (issue #488)
+  - db.pl - new "add-missing" command, used if ES files table gets messed up (doesn't reindex)
+  - capture - throttle when reading offline pcap before overflowing packet queues
+  - capture - aerospike protocol detection
+  - capture - cassandra protocol detection
+  - viewer - spiview now sorts better when session vs packets is used
+  - capture - minPacketsSaveBPFs which skips saving SPI data for matching sessions,
+              useful for known internal scanning hosts
+  - wise - threatstream includes source now (issue #491)
+  - capture - simple quic parser
+  - capture - pcapDirTemplate for directory naming inside pcapDir
+              supports strftime sequences using local time (issue #496)
+  - capture - more dns parsing
+  - capture - basic ntp detection
+  - capture - basic snmp detection
+  - capture - basic syslog detection
+  - capture - fixed thread waiting so not a busy wait (lower CPU)
+  - capture - basic stun detection
+
+0.14.1 2016/06/02
+  - NOTICE: glib 2.40 required (should be using 2.47 or higher)
+  - capture - initial lua scripting support
+  - wise - initial bro querying support
+  - capture - debug all config requests with --debug
+  - viewer - fixed XSS (issue #471)
+  - capture - simple ldap parser
+  - capture - simple radius parser
+  - easybutton - ES 2.3.3, run ES as daemon, new config
+  - capture - new db field tags-term with tags in text format
+  - capture - fixed FPE crash in stats (issue #475)
+  - capture - calculate jsonSize better (issue #476)
+  - capture - basic thrift detection
+  - wise - new json format for file/url file types
+  - wise - passivetotal tagging support
+  - wise - new source that proxies to another wise
+  - all - support https elasticsearch
+
+0.14.0 2016/05/08
+  - NOTICE: libnids is no longer required
+  - NOTICE: You'll want to rerun configure if using the same build directory
+  - NOTICE: db.pl upgrade is required
+  - NOTICE: ipv6 support is experimental, and will change with ES 5.0
+  - capture - replace libnids with internal tcp
+  - capture - basic threads
+  - capture - memory reporting on linux uses /proc/self/statm now
+  - capture - more stats
+  - capture - basic ipv6
+  - viewer - Columns can be hidden/moved on stats, sessions pages
+  - capture - pfring and daq support are now plugins (capture/plugins)
+  - capture - can monitor multiple interfaces
+  - capture - udp can parse all packets in session now
+  - dns - now parses all requests/responses
+  - dns - parse multi packet tcp requests
+  - capture - gre support
+  - all - memory/free space percentage (issue #164)
+  - addUser - New option --webauthonly
+  - capture - Added readTruncatedPackets config option
+  - capture - truncate urls at 4096 bytes and mid save sessions with large fields (issue #458)
+  - capture - warn if hostname isn't a FQDN (issue #459)
+  - capture - fix memory leak in ES writing
+  - viewer - Total/Average stats are of filtered data
+  - capture - use getdomainname to try and form FQDN
+  - easybutton - node 0.10.45
+
+0.12.3 2016/03/28
+  - NOTICE: Only ES 1.7.x and ES 2.x is supported by this version.
+  - NOTICE: Requires running npm update
+  - all - added support for ES 2
+  - viewer - upgraded to express 4
+  - viewer - ES load is now a single number to support ES 2
+  - db.pl - fixed _upgrade call, needed to be POST
+  - tests - http.referer tests
+  - capture - smtp now handles no space for mail from, rcpt to (issue #442)
+  - capture - basic jabber/sip protocol detection
+  - capture - http:password set for case insensitive password= now
+  - capture - rdp "Cookie" if present is stored in user field
+  - viewer - support autocomplete on all fields (experimental)
+  - capture - fix for tagger.so crash on XFF fields introduced in 0.12.2
+  - easybutton - node 0.10.43, libpcap 1.7.3
+  - easybutton - disable bluetooth in libpcap (issue #445)
+
+0.12.2 2016/01/15
+  - NOTICE: Only ES 1.[67].x is supported by this version.
+  - capture - basic redis detection
+  - viewer - connections node distance (issue #428)
+  - easybutton - glib 2.47.4 (issue #423)
+  - easybutton - disable usb support for libpcap (issue #426)
+  - viewer - connections highlighting (issue #431)
+  - capture - basic mongo detection
+  - viewer - added Export Unique IP:Ports
+  - capture - switched memory reporting to even more accurate statm on linux
+
+
+0.12.1 2015/11/10
+  - capture - fixed startup glib error
+  - configure - fixed version number
+  - easybutton - ES 1.7.3
+
+0.12.0 2015/11/09
+  - NOTICE: libcurl (>= 7.21.7) is now required, sorry
+  - NOTICE: db.pl upgrade is required
+  - NOTICE: duplicate items in available both in tags and elsewhere have been
+            removed from tags for future data
+  - capture - http module rewritten to use libcurl, woot!
+  - capture/s3 - S3 traffic now sent over https
+  - viewer - upgraded to DataTables 1.10.7 (issue #379)
+  - viewer - add search to files tab (issue #70)
+  - viewer - handle older indexes without bytes/databytes/packets
+             per src/dst (issue #396)
+  - viewer - upgrade D3 to 3.5.5 and switch to min version
+  - viewer - upgrade jquery to 2.1.4
+  - db - New rm-node command to delete from ES nodes that are no longer active
+  - capture - cert.hash is sha1 hash for SSL certificate (issue #388)
+  - viewer - New snapto time search that uses current query result for future
+             queries (issue #398)
+  - capture - Removed most tags items
+  - viewer - Delta Time display (issue #398)
+  - capture - pcapWriteMethod defaults to thread-direct now
+  - viewer - freeSpaceG defaults to 5% now
+  - viewer - 404 page and status code logged (issue #397)
+  - easybutton - ES 1.6.2
+  - easybutton - build curl with --without-librtmp (issue #403)
+  - easybutton - mirror sourceforge downloads for now (issue #406)
+  - db - Increased optimize timeout
+  - db - Require 1.4.x or later
+  - db - Removed "index.codec.bloom.load=false"
+  - db - Added warning for ES below 1.6.2
+  - wise - use native hashtable, required for threatstream
+  - viewer - fixed addTags to work with session that have no tags
+  - capture - fixed multiple smtp, smb and ssh buffer overflow read/writes (reported by jbremer)
+  - viewer - fixed multiple XSS injections (reported by jbremer)
+  - viewer - fixed crash when viewing large mime messages
+  - capture - irc detection improvement
+  - capture - --quiet flag (issue #427)
+
+0.11.5 2015/06/02
+  - NOTICE: Only ES 1.[45].x is supported by this version.
+            Restart viewer AFTER upgrading ES versions
+  - NOTICE: If using multies all viewers must be upgraded at once
+  - NOTICE: Requires running npm update
+  - capture - http logs connecting time
+  - capture - fix http crash issue
+  - capture - compiles on OSX again
+  - capture - only classify initial udp traffic, performance increase
+  - tests - new spigraph tests
+  - tests - many new multi tests
+  - viewer - switched from ES facets to ES aggregations
+  - viewer - maps support src vs dst now
+  - multi - fixed hasheader/tag support
+  - easybutton - ES 1.5.2, node 0.10.38
+  - viewer - Fixed incorrect expression for http.cookie.key
+  - viewer - Added --debug to viewer
+  - viewer - Only keep 10 files on expire instead of 100, delete up to 200 at a time
+  - viewer - Switched hacking viewer
+  - viewer - Decoding is now handled with node streams which will allow
+             chaining and plugin decoders eventually - npm update required
+  - capture - Added cookie value parsing, default off controlled by
+              parseCookieValue (issue #371)
+  - viewer - EXISTS! fixes, tests, and docs (issue #367)
+  - viewer - Reuse Uncompress and Files settings between sessions
+  - viewer - Anonymous users still have a singled saved settings
+  - viewer - Switch actions/views menu to jquery-ContextMenu which looks more like a menu
+  - capture - Handle ASCII formatted SMB strings
+  - capture - payload8 wasn't always all 8 bytes
+  - viewer - Initial configuration of displayed columns (issue #257)
+  - capture - re-enabled ftp/lmtp classify
+  - capture - vnc classify (issue #382)
+  - capture - fixed tcp_flags for netflow (pr #386)
+  - viewer - spiview shows protocols per category (issue #385)
+  - viewer - spiview supports filename (issue #389)
+
+0.11.4 2015/04/08
+  - NOTICE: db.pl upgrade is required
+  - NOTICE: Only ES 1.4.x is supported by this version.
+                 ES 1.[23] may still work
+            Restart viewer AFTER upgrading ES versions
+  - http connection handling rework, hopefully better
+  - moloch-capture will no longer monitor itself even if it uses the same interface to talk to ES
+  - now save packet lengths to ES
+  - writing pcap to disk is now pluggable
+  - S3 is the first pcap writer plugin, currently experimental
+    https://github.com/aol/moloch/wiki/S3
+  - multies supports file query
+  - maxFileSizeG can now be a float
+  - Configurable right click actions on various data types
+    https://github.com/aol/moloch/wiki/Settings#rightclick
+  - Upgraded jQuery-contextMenu
+  - WISE - url source supports headers (issue #346)
+  - easybutton installs node 0.10.37, libpcap 1.7.2, and ES 1.4.4 now
+  - connections.csv returns session count (issue #356)
+  - Expose the id/rootId in SPI Meta (issue #355)
+  - WISE - right click loading from files
+  - spiview improvements - collapsible sections, sorting,
+    right click to set load on default (issue #360)
+  - db.pl for ES >= 1.4 now issues _upgrade on optimize/expire
+  - WISE - configurable reversedns stripDomains (issue #365)
+
+
+0.11.3 2015/02/26
+  - NOTICE: Only 1.[234].x are supported by this version.
+            Restart viewer AFTER upgrading ES versions
+  - NOTICE: Requires running npm update for ES 1.3 and moment support
+  - NOTICE: Requires running db.pl host:port upgrade
+  - For NEW installs can now set a prefix= config variable and
+    db.pl --prefix option that will prefix all ES tables.  This makes
+    it easier for Moloch to share ES with other services OR multiple
+    Moloch clusters can use 1 ES cluster with different prefixes.
+  - New usersElasticsearch= and usersPrefix= config that make it possible
+    for multiple Moloch clusters to share a single users table.
+  - viewer: removal of pre 1.2 ES things
+  - Some cron efficiency improvements
+  - Check more often if files need to be expired
+  - More SMB1 parsing
+  - More TLS ciphers
+  - Major viewer test suite restructure and improvements
+  - Handle searching for ip 255.255.255.255 (issue #301)
+  - Fixed RangeError (issue #299)
+  - CronQuery changes to split up multi day queries
+  - Fixed viewer crashes in pristine state (#304)
+  - Added MultiES and fress install test cases
+  - HTTP Authorization parsing (http.authtype, http.user)
+  - Moved HTTP URI parsing from message complete to headers complete
+  - Better Socks4 support
+  - Updated easybutton versions of glib, es, node, geoip
+  - New data feed framework, WISE - https://github.com/aol/moloch/wiki/WISE
+  - http LOG message has total time now
+  - netflow plugin sends flows for both directions
+  - netflow plugin more time fixes
+  - WISE - threatq support
+  - WISE - reversedns support (issue #217)
+  - WISE - CIDR support (issue #312)
+  - WISE - filtering (issue #314)
+  - WISE - AlienVault support
+  - MultiES fixes with tags search
+  - Start of viewer plugins, set with viewerPlugins
+  - WISE - views now downloaded from wiseService
+    - Requires viewerPlugins=wise.js in ini file
+    - if upgrading (cd plugins ; rm emergingthreats.detail.jade opendns.detail.jade threatq.detail.jade threatstream.detail.jade)
+  - New offlineFilenameRegex setting to control witch files are matched with -R (issue #313)
+  - monitor + recursive should monitor new directories (issue #305)
+  - Fixed addUser.js error with when multiple es nodes are listed in config.ini (issue #322)
+  - WISE - Tagger files can have views defined with #view:
+  - New cert.notbefore, cert.notafter, cert.validfor fields (issue #329)
+  - New starttime, stoptime, view fields (issue #307)
+  - New tls.sessionid.dst, tls.sessionid.src, tls.sessionid fields (issue #326)
+  - Use ELS doc_values for some fields to reduce ES memory
+  - Added cert.cnt back
+  - Handle bad ip.protocol strings better (issue #330)
+  - Added dontSaveBPFs config
+  - Switched capture memory reporting to more accurate getrusage
+  - Added capture cpu reporting to stats (requires db.pl upgrade)
+
+
+
+0.11.2 2014/10/16
+  - NOTICE: ES 1.1.x, 1.2.x, 1.3.x are supported by this version.
+            ES 0.90.12 still works but will no longer be supported.
+            Restart viewer AFTER upgrading ES versions
+  - NOTICE: Requires running db.pl upgrade
+  - NOTICE: Requires running npm update for ES 1.3 support
+  - New experimental "Cron Queries" feature
+    * ONE and ONLY one viewer should have "cronQueries=true"
+    * New [moloch-clusters] config section to send sessions
+      from one cluster to another
+  - Doubled the number of sockets from viewer to ES, now 20
+  - Regex and wildcard support for file expression
+  - Regex is stricter about back slashing (issue #281)
+  - Cache user lookups for 5 seconds
+  - dontSaveTags config can now have a :<num> for each tag which
+    specifies the total packets to save. (issue #278)
+  - Allow multiple -r and -R options
+  - Fixed update vs upgrade message (issue #287)
+  - Fixed expression errors not displayed on connections tab (issue #288)
+  - Added vlan and mac.src, mac.dst, mac indexing/expressions (issue #284)
+  - Can disable/enable fields from being indexed with
+    './db.pl <host:port> field disable <expression>'
+  - Directory monitoring support (issue #191)
+    * --monitor (-m) to enable
+    * --recursive required to monitor recursively
+  - --delete removes files after processing, requires --copy
+  - --skip (-s) skips files that have already been processed
+  - Tagger now loads items from ES faster
+  - Tagger now supports setting almost any field using match;FIELD=value;FIELD2=value2
+    It is now possible to have a different tag per match
+  - Tagger now supports matching email and uri paths
+  - Sort session sections
+  - New http.cookie.key expression
+  - Handle larger SSL/TLS certificates
+  - New fields can be defined in tagger input files
+  - New tls.version and tls.cipher fields
+
+0.11.1 2014/08/07
+  - NOTICE: ES 0.90.12+, 1.1.x, 1.2.0 are supported by this version.
+            ES 1.0 is NOT supported.
+            This is the LAST version to support 0.90.x
+            Restart viewer AFTER upgrading ES versions
+  - NOTICE: When upgrading your runes.sh for 1.x add a -d to the
+            command, ES no longer runs in background by default
+  - Parsers can register for session save events (issue #248)
+  - Fix compressES check with ES 1.x (issue #255)
+  - Show error for ip queries with regex or wildcard (issue #252)
+  - added session.segments and session.length (issue #254)
+  - support elasticsearch=http:// or https:// format (issue #249)
+  - Only libmagic the first 50 bytes
+  - users tab can now sort various tabs
+  - Turn of bloom filter for previous indexes if using db.pl expire
+  - Set threadpool search queue size to unlimited
+  - stats page works again with dynamic scripts disabled
+  - New db.pl rm-missing command (issue #242)
+  - Upgrade qtip2 to 2.2.0
+  - Mouse over view names shows expression (issue #220)
+  - Display SPI Data even if node is unavailabe (issue #219)
+  - Netflow plugin timestamp fixes (issue #241)
+  - Comma separated list of elasticsearch hosts (issue #176)
+  - New includes directive (issue #144)
+  - Initial bigendian support in viewer (issue #259)
+  - List queries can now have wildcard and regex items.
+    example: http.uri = [term, w*ldcard, /.*regex/]
+  - freeSpaceG now supports a percentage
+  - Show up to 25 items of each SPI data field with a ...
+    to show more (issue #262)
+  - If a http header went across two packets the leading piece
+    would be chopped
+
+0.11.0 2014/05/08
+  - BREAKING: elasticsearch 0.90.7 or newer required, recommend 0.90.12+,
+    1.x not supported yet
+  - BREAKING: node 0.10.20 or newer required, 0.11+ not supported yet
+  - BREAKING: Many of the older expression that were kept for backwards
+    compatibility no longer work
+  - BREAKING: All plugins need to be updated and rebuilt
+  - BREAKING: Glib 2.30 or newer is now required, short term workaround is
+    adding "#define G_VALUE_INIT  { 0, { { 0 } } }" to moloch.h, but please upgrade
+  - BREAKING: switched to official elasticsearch javascript client,
+    npm update required (issue #222)
+  - Major internal fields refactoring
+  - Fields are now 'easy' to create, only need to change 2 places
+  - db.pl upgrade should be needed less often
+  - Plugins/Parsers can have their own sessionDetail UI
+  - New protocols, dns.status, dns.query.type, dns.query.class fields
+  - Fixed bug with http parser not capturing last query value
+  - http connecting is now mostly async for faster startup (issue #225)
+  - tagger loading is now mostly async for faster startup
+  - titleTemplate config option (issue #229)
+  - output buffers are now mmaped so they are more likely to be returned to OS
+  - free output buffers are now cached, controlled by maxFreeOutputBuffers
+  - More untagging, new fields http.method, http.statuscode, http.bodymagic
+  - More untagging, new fields email.bodymagic
+  - Start of viewer regression testing
+  - Fix reverse http header parsing
+  - simple mysql parser
+  - Fix smtp subject empty encoded sections
+  - Increase ES query timeout to 5 minutes
+  - simple postgresql parser
+  - More same src/dst ip fixes
+  - easybutton installs node 0.10.28 & ES 0.90.13 now
+
+0.10.1 2014/03/30
+  - Status code not being set when . after mime data
+  - db.pl has simple mv/rm commands now
+  - Fixed all pagination (issue #192)
+  - multies tag fix (issue #205)
+  - New email.hasheader
+  - New packets.(src|dst), bytes.(src|dst), databytes.(src|dst) (issue #206)
+  - New payload8.(src|dst), payload.(hex|utf8), payload.(src|dst).(hex|utf8) (issue #209)
+  - pcapDir can now be a semicolon separated list of directories, currently just
+    round robin is supported
+  - UI: Fix Search/Actions showing up on second line on page load
+  - capture now does memlock and max schedule priority on startup (issue #199)
+  - when yara is disabled don't retain extra data
+  - parse email user names
+  - antiSynDrop config option
+  - remove schedule priority change for now
+  - Changing memlock failure message to WARNING
+  - new pcapWriteMethod advanced setting, supports direct, thread, thread-direct now
+  - Change ES updates to support "script.disable_dynamic: false"
+  - DNS parsing improvements
+  - Deal with windows-1252 subject encoding better (issue #213)
+  - Tagger supports md5s
+  - Increased default pcap size to 8096
+  - Added viewHost and multiESHost
+  - Both Yara 1.x and 2.x now supported (issue #201)
+  - DNS status support (issue #218)
+
+0.10.0 2013/12/31
+  - IMPORTANT: all parsers have been broken out into individual
+    shared libraries.  It still isn't possible to easily add new
+    db fields yet, coming soon.
+  - parsersDir and pluginsDir can now be a list of directories
+  - jade 1.0 support (issue #194)
+  - webBasePath fix (issue #193)
+  - reverse socks support
+  - memory reduction
+  - fixed plugin and header sections when together not working
+  - fixed memory leak with GErrors
+  - support traffic to/from same ip better
+  - more capture tests
+
+0.9.3 2013/12/17
+  - db.pl only open/closes indexes for pre version 12
+  - Custom date was broken for urls with no date param
+  - Non standard date param added to menu
+  - Http file parsing improvements
+  - ES health loaded on page load (issue #172)
+  - Session detail check boxes work multiple times again
+  - core fix with empty tagging plugin information
+  - multiple connections.csv files (issue #163)
+  - fixed view editing
+  - unique.txt tags fixed
+  - plugins can add fields
+  - start of capture regression tests
+  - SNI support (issue #157)
+  - lots of socks decoding improvements
+  - fixed socks memory leak
+  - smtp status code tagging (issue #180)
+  - added missing DNS qtypes
+  - tcp DNS support (issue #173)
+  - DNS MX support
+  - easybutton builds libpcap 1.5.1
+  - proxy content type correctly
+  - fixed viewer exit (issue #183)
+  - added unique email filenames
+  - src/dst raw view (issue #178)
+  - SMTP subject encoded parsing
+  - SMTP received header parsing (issue #175)
+  - Basic IMAP tagging (issue #186)
+  - Basic RDP tagging (issue #187)
+  - Better bad passwordSecret error message (issue #190)
+  - Upgrade d3 package
+  - smtp file finger printing (#174)
+  - include smtp user-agent header
+
+0.9.2 2013/11/14
+  - BREAKING: nodejs 0.8 is no longer supported
+  - Upgrade d3 and cubism
+  - Fixed searches so numbers don't have to be quoted
+  - Fixed export hitting max number of stack frames
+  - Connections tab new UI
+  - Connections tab allows any field for src/dst
+  - More user settings
+  - Fixed unique.txt to deal with multi value fields
+  - viewer.js now uses forever-agent package to help multi
+    machine communication.  (npm install required)
+  - easybutton installs node 0.10.20 now
+  - fixed race condition with tag lookup rate limiting
+  - expression ip.dst == ip:port wasn't working
+  - more max stack fixes
+  - users tab improvements (issue #152)
+  - New views concept (issue #146), created in settings tab
+  - settings tab improvements
+  - Ability to search for http.uri.path, http.uri.key,http.uri.value for
+    uri path, query string key, and query string value (parseQSValue must
+    be set to true)
+  - --dryrun doesn't use ES for anything now
+  - New session hash algorithm
+  - Token checking function now shared
+  - Fixed broken upload
+  - Change 'npm install' to 'npm update' everywhere
+  - New maxFileTimeM for time rotation (issue #158)
+  - Increased SMB decode buffer size
+  - Fixed SMB decode infinite loop
+  - Fixed expire bug with multi nodes on same machine and different traffic rates
+  - Added connections.csv (issue #163)
+  - Added unlock button to connections
+  - small resolution UI improvements (issue #159)
+  - sessionDetail cleanup
+  - Permalinks are faster (issue #162)
+  - Missing rir data would cause session detail to not open
+  - Reassembled IP frames > ~5k would cause session detail to not open
+  - Fixed right click issues (issue #169)
+  - New payload8.src, payload8.dst that saves the first 8 bytes of sessions
+    in hex
+  - New socks.user field (issue #167)
+  - Tagger supports CIDR and 1 level hostname lookups (issue #160)
+  - DHT tagging (issue #154)
+  - stylus > 0.39 fix
+  - javascript loop length "improvements"
+  - switch from forever-agent to keep-alive-agent, npm update required
+  - caTrustFile config option (issue #161, pull #171
+  - start of some javascript cleanup
+  - BREAKING: Upgrade to jquery 2.x, no more IE <= 8 support
+  - remove connect-timeout package requirement
+  - increase 2 minute http timeout to 10 minutes
+  - increase max session queried to 2 million
+
+
+0.9.1 2013/10/03
+  - Make sure at least one stats record is written per run
+  - Display IRC channel in sessions view
+  - Fix right click on sessions view info column
+  - Fixed post increment issue in js0n code (issue #128)
+  - Fixed broken hourly rotateIndex in viewer (issue #130)
+  - Fixed broken settings page for other user (issue #126)
+  - Basic SMB tagging
+  - Basic ES query throttling
+  - Added missing ssh.ver from spigraph
+  - EXPERIMENTAL: Multi cluster search (issue #97)
+  - Fixed CSV not equal search queries with range fields (issue #132)
+  - BREAKING: To specify install dir with ./easybutton-build.sh  use --dir
+    for example: ./easybutton-build.sh --dir /nids/moloch
+  - Can build with PFRING now, easybutton-build.sh has --pfring
+    or easybutton-single.sh asks
+  - Basic smb parsing, disable with parseSMB=false
+  - Basic socks4 and socks5 decoding
+  - rir lookups, configure with rirFile=ipv4-address-space.csv
+    https://www.iana.org/assignments/ipv4-address-space/ipv4-address-space.csv
+  - Netflowish CSV exporting from UI
+  - clean up db.pl some, rename rotate command to expire
+  - With custom date queries can now select bounded by
+  - New user setting for sessions sort order
+  - Fixed encoding issues
+  - New plugin pre save callback
+  - Fixed entirePcap not setting correct Content-Type
+  - New right click pivot option in spiview
+
+
+0.9.0 2013/08/26
+  - 32bit fix for lpd/fpd
+  - easybutton now uses nodejs 0.10, 0.8 is still supported for now
+  - Work around for tcp seq number wrapping causing viewer exit
+  - dns parsing core fix
+  - switch to nonblocking pcap saves
+  - more debugging info on proxy failure
+  - Fixed bug when setting viewUrl
+  - Limit number of libnids errors (issue #115)
+  - Display possible reasons for libnids IP Header error
+  - Another domainless hostname fix (issue #116)
+  - Exports should be between 2x-5x faster
+  - Added actions menu for search/sessions
+  - Scrub and Delete actions, user must have remove right enabled (issue #119, issue #89)
+  - Add/Remove(remove right required) tags actions
+  - Hourly rotation (issue #122)
+  - unique.txt fixes (issue #123)
+  - Actions can be done on linked sessions (issue #120)
+  - SPI Graph auto refresh (issue #111)
+  - Better error handling for SPI data display (issue #109)
+  - List queries using [] syntax (issue #106)
+  - user prefs with timezone display (issue #95)
+  - Basic IRC searches
+  - Disk Queue stats display
+
+
+0.8.7 2013/07/12
+  - Use recent versions of express which REQUIRES "npm install" in viewer directory
+  - Use recent version of jade which requires extra spaces, use "git diff -w" to
+  - Now index Host headers with and without port
+  - pcapng exporting with meta data
+  - Basic upload feature, doesn't support transfers of meta data yet
+  - addUser.js has better help and error reporting
+  - ES optimizations to use bool instead of and/or, also use regexp filter
+    instead of regexp query
+  - Changed ES stats shown to hopefully more useful ones
+  - Fixed viewer exit on empty data gzip decode
+
+0.8.6 2013/06/20
+  - Deal with non data ES nodes
+  - Viewer prints error if it can't find pcapDir setting
+  - New setting dbFlushTimeout that controls how often we flush to ES
+  - New setting compressES that turns on compression to ES, requires
+    http.compression: true in elasticsearch yml file
+  - libnids was overreporting traffic, switch to libpcap stats,
+    bytes/sec and total bytes/sec in stats will be lower
+  - Fixed recent jade warnings
+  - Fixed opened export
+  - minor ui improvements
+
+0.8.5 2013/06/14
+  - NOTICE: Requires at least 0.90.1 ES
+  - New export dialog that asks for filename and number selection
+  - spigraph shows health, decodes tags/ips, has sort by name
+  - spigraph/spiview show total counts
+  - upgrade to jvectormap 1.2.2 which fixes spigraph issues
+  - deal with 113 (SLL) pcap type
+  - header search and header cnt search didn't always work
+  - ignore case of trailing .pcap when processing a directory
+  - fixed bad bug with exporting large files corrupting pcap
+  - HTTP file decoding works better
+  - On exit ignore http queue limits
+
+0.8.4 2013/05/28
+  - NOTICE: Last version to support 0.20 ES
+  - NOTICE: Changed some expressions, old versions are supported for now
+        email.ct* => email.content-type*
+        email.mv* => email.content-type*
+        email.id* => email.message-id*
+        email.ua* => email.x-mailer*
+        header*   => http.hasheader*
+        ua*       => http.user-agent*
+        http.ua*  => http.user-agent*
+  - valgrind fixes and memory reduction
+  - New SPI Graph tab which lets you graph an expression per field
+  - Now possible to chose which http request, response and smtp headers
+    to index using headers-http-request, headers-http-response,
+    headers-email sections
+  - Session Graph now shows the full queried range instead of data
+    available range
+  - Fixed db.pl wipe error
+  - Added density to db.pl info
+  - Added override-ips config section that allows overriding of
+    country, tag, asn for ips and cidr ips
+  - Clean up add users UI a little, and clear fields on successful add
+
+
+0.8.3 2013/05/09
+  - full text for uri is now available
+  - regex searches using == /REGEXHERE/
+    regex can be slow so be careful
+  - regex and wildcard searches full text instead of tokenized
+  - fixed bug with uri.cnt not be recorded
+  - filenumber generation rewritten, can now deal with
+    multiple instances running and other edge cases
+  - http body content is md5, although the encoded
+    and non encoded version will get different md5s
+  - detect when npm install needs to be run
+  - quoted strings and regex strings detect better
+  - new centerTime=time&timeWindow=minutes option to do +- views
+  - show tags names in unique views
+  - remember view setting for future session views
+  - DNS qclass and qtype tags
+  - Upgrade yara and glib version
+
+0.8.2 2013/04/29
+  - Install ES 0.90
+  - fixed dropped packet stats
+  - netflow plugin (issue #27)
+  - memory capture improvements
+  - record capture memory in stats
+  - record filesize for offline pcap
+  - remove port from http host header (issue #63)
+  - db.pl prints more info by default,  multiple -v even more
+    information, and new info command
+  - fixed viewer crashes if pcap can't be read (issue #67)
+  - minor css cleanup
+  - Display CERT info in session view
+
+0.8.1 2013/04/19
+  - Should support nodejs 0.10.3, but still use 0.8.23 for now
+  - Support RAW link type pcap files
+  - renamed decode.js to pcap.js
+  - Setting spiDataMaxIndices to -1 allows all for spiview
+  - Log userId for requests
+  - fixed uri.cnt
+  - don't exit moloch-capture until all file creates finish
+
+
+0.8.0 2013/04/17
+  - New SPI View tab, REQUIRES elasticsearch 0.90 RC2 or later
+  - config spiDataMaxIndices controls how many indices to run against since
+    spiview feature can cause elastic search to blowup memory.
+  - display date as year/mon/day
+  - Lots of UI cleanup, slightly less ugly as before hopefully
+  - 32 bit builds should work
+  - Fixed bug where status codes/http methods weren't always recorded
+  - New SMTP plugin callbacks, more to come
+  - offline capture reading should work better with old libpcap versions
+  - DB now stores full and tokenized version of user agents, ASNs, and cert info
+  - verify the config file has a defaults section
+  - display elastic search health for admin users on pages
+  - display elastic search stats on stats page
+  - display ip protocol friendly name
+  - display simple png view of raw session data and attachments on mouseover,
+    requires "npm install" in viewer directory
+  - new much more accurate world map [thanks Dave]
+  - fixed user name XSS issue [thanks z0mbiehunt3r]
+  - fixed many viewer exits
+  - timestamp display option in sessionDetail
+  - graph now uses seconds if less than 30 minutes and hours if more
+    then 5 days.  This makes display faster
+  - Refactored how capture stores spi data in memory
+  - Refactored hash table code
+  - Added host.dns, host.http, host.email

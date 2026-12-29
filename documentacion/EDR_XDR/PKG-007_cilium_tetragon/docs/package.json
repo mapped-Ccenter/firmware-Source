@@ -1,0 +1,23 @@
+{
+  "name": "tetragon-documentation",
+  "version": "0.0.1",
+  "main": "none.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cilium/tetragon.git"
+  },
+  "author": "The Authors of Tetragon",
+  "license": "Apache-2.0",
+  "bugs": {
+    "url": "https://github.com/cilium/tetragon/issues"
+  },
+  "devDependencies": {
+    "sass-embedded": "1.106.1"
+  },
+  "workspaces": [
+    "packages/hugoautogen"
+  ]
+}

@@ -1,0 +1,37 @@
+f5.bigip.cm
+===========
+
+Module Contents
+---------------
+
+.. automodule:: f5.bigip.cm
+    :members:
+
+    Submodule List
+    ~~~~~~~~~~~~~~
+    .. currentmodule:: f5.bigip.cm
+
+    .. autosummary::
+
+        system
+
+Subpackages
+-----------
+
+.. automodule:: f5.bigip.cm.autodeploy
+    :members:
+
+Submodules
+----------
+
+system
+~~~~~~
+
+.. automodule:: f5.bigip.cm.system
+    :members:
+
+.. toctree::
+    :hidden:
+    :glob:
+
+    f5.bigip.cm.*

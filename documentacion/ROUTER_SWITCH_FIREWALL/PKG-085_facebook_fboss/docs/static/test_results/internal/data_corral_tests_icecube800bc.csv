@@ -1,0 +1,5 @@
+"Test Case","Platform","Status","Result Time"
+"DataCorralServiceHwTest.getUncachedFruid","icecube800bc","PASSED","2026-12-22T16:57:41Z"
+"DataCorralServiceHwTest.getCachedFruid","icecube800bc","PASSED","2026-12-22T16:57:38Z"
+"DataCorralServiceHwTest.FruLedProgrammingSysfsCheck","icecube800bc","PASSED","2026-12-22T16:57:34Z"
+"DataCorralServiceHwTest.FruLEDProgrammingODSCheck","icecube800bc","PASSED","2026-12-22T16:57:31Z"

@@ -1,0 +1,78 @@
+vendor_id,vendor,kind,categories,country,website,publishes,packages,firmware,models
+VEN-001,0xrawsec (WHIDS),Proyecto abierto,EDR/XDR,Proyecto individual,https://github.com/0xrawsec,Código completo,1,0,0
+VEN-002,Active Countermeasures (RITA),Proyecto abierto,IDS/IPS/NDR,EE. UU.,https://www.activecountermeasures.com,Código completo,1,0,0
+VEN-003,Akamai,Comercial,WAF,EE. UU.,https://www.akamai.com,"SDK o cliente de API, Automatización",2,0,0
+VEN-004,Apache APISIX,Proyecto abierto,WAF,"Fundación, EE. UU.",https://apisix.apache.org,Código completo,1,0,0
+VEN-005,Aqua Security,Proyecto abierto,EDR/XDR,Israel / EE. UU.,https://www.aquasec.com,Código completo,1,0,0
+VEN-006,Arista,Comercial,"Routers, switches y firewalls",EE. UU.,https://www.arista.com,"SDK o cliente de API, Automatización, Modelos YANG",4,1,289
+VEN-007,Arkime,Proyecto abierto,IDS/IPS/NDR,Comunidad,https://arkime.com,Código completo,1,0,0
+VEN-008,AWS,Comercial,WAF,EE. UU.,https://aws.amazon.com/waf,Automatización,1,0,0
+VEN-009,Barracuda,Comercial,"WAF, Routers, switches y firewalls",EE. UU.,https://www.barracuda.com,Despliegue,1,1,5
+VEN-010,Bitdefender,Comercial,EDR/XDR,Rumania,https://www.bitdefender.com,Código parcial,3,0,0
+VEN-011,Broadcom (Symantec),Comercial,EDR/XDR,EE. UU.,https://www.broadcom.com,Reglas y detecciones,1,0,0
+VEN-012,Bunkerity (BunkerWeb),Proyecto abierto,WAF,Francia,https://www.bunkerweb.io,Código completo,1,0,0
+VEN-013,Chaitin (SafeLine),Proyecto abierto,WAF,China,https://github.com/chaitin/SafeLine,Código parcial,1,0,0
+VEN-014,Check Point,Comercial,"Routers, switches y firewalls",Israel,https://www.checkpoint.com,"SDK o cliente de API, Automatización",3,2,52
+VEN-015,Cilium / Tetragon (CNCF),Proyecto abierto,EDR/XDR,"Fundación, EE. UU.",https://tetragon.io,Código completo,1,0,0
+VEN-016,Cisco,Comercial,"EDR/XDR, IDS/IPS/NDR, Routers, switches y firewalls",EE. UU.,https://www.cisco.com,"Código completo, Componente abierto, SDK o cliente de API, Automatización, Reglas y detecciones, Partes GPL del firmware",15,3,939
+VEN-017,Cloudflare,Comercial,WAF,EE. UU.,https://www.cloudflare.com,"Código completo, SDK o cliente de API, Automatización",3,0,0
+VEN-018,Comodo / Xcitium (OpenEDR),Proyecto abierto,EDR/XDR,EE. UU.,https://www.openedr.com,Código completo,1,0,0
+VEN-019,coreboot,Proyecto abierto,"Routers, switches y firewalls",Comunidad,https://www.coreboot.org,Código completo,1,0,0
+VEN-020,Corelight,Comercial,IDS/IPS/NDR,EE. UU.,https://corelight.com,"Componente abierto, Despliegue",2,0,0
+VEN-021,CrowdSec,Proyecto abierto,WAF,Francia,https://www.crowdsec.net,Código completo,1,0,0
+VEN-022,CrowdStrike,Comercial,EDR/XDR,EE. UU.,https://www.crowdstrike.com,"SDK o cliente de API, Despliegue",6,0,0
+VEN-023,Darktrace,Comercial,IDS/IPS/NDR,Reino Unido,https://www.darktrace.com,Despliegue,1,0,0
+VEN-024,Deciso (OPNsense),Comercial,"Routers, switches y firewalls",Países Bajos,https://opnsense.org,"Código completo, Componente abierto",5,4,29
+VEN-025,DENT (Linux Foundation),Proyecto abierto,"Routers, switches y firewalls","Fundación, EE. UU.",https://dent.dev,Código completo,1,0,0
+VEN-026,Elastic,Proyecto abierto,EDR/XDR,Países Bajos / EE. UU.,https://www.elastic.co,"Código completo, Componente abierto, Reglas y detecciones",5,0,0
+VEN-027,ESET,Comercial,EDR/XDR,Eslovaquia,https://www.eset.com,Reglas y detecciones,1,0,0
+VEN-028,ExtraHop,Comercial,IDS/IPS/NDR,EE. UU.,https://www.extrahop.com,SDK o cliente de API,1,0,0
+VEN-029,F5,Comercial,WAF,EE. UU.,https://www.f5.com,"SDK o cliente de API, Automatización",4,2,22
+VEN-030,Falco (CNCF),Proyecto abierto,EDR/XDR,"Fundación, EE. UU.",https://falco.org,Código completo,1,0,0
+VEN-031,Fleet,Proyecto abierto,EDR/XDR,EE. UU.,https://fleetdm.com,Código completo,1,0,0
+VEN-032,Fortinet,Comercial,"EDR/XDR, WAF, Routers, switches y firewalls",EE. UU.,https://www.fortinet.com,"Automatización, Despliegue",4,4,146
+VEN-033,FRRouting (Linux Foundation),Proyecto abierto,"Routers, switches y firewalls","Fundación, EE. UU.",https://frrouting.org,Código completo,1,0,0
+VEN-034,HPE Aruba Networking,Comercial,"Routers, switches y firewalls",EE. UU.,https://www.hpe.com/networking,"SDK o cliente de API, Automatización",3,1,327
+VEN-035,Huawei,Comercial,"Routers, switches y firewalls",China,https://e.huawei.com,Modelos YANG,1,1,84
+VEN-036,Imperva (Thales),Comercial,WAF,EE. UU.,https://www.imperva.com,Automatización,1,0,0
+VEN-037,Juniper (HPE),Comercial,"Routers, switches y firewalls",EE. UU.,https://www.juniper.net,"Componente abierto, SDK o cliente de API, Automatización, Modelos YANG, Partes GPL del firmware, Despliegue",9,6,287
+VEN-038,Kong,Proyecto abierto,WAF,EE. UU.,https://konghq.com,Código completo,1,0,0
+VEN-039,Maltrail,Proyecto abierto,IDS/IPS/NDR,Comunidad,https://github.com/stamparm/maltrail,Código completo,1,0,0
+VEN-040,Meta (FBOSS),Proyecto abierto,"Routers, switches y firewalls",EE. UU.,https://github.com/facebook/fboss,Código completo,1,0,0
+VEN-041,Microsoft,Comercial,EDR/XDR,EE. UU.,https://www.microsoft.com/security,"Código completo, Reglas y detecciones, Despliegue",3,0,0
+VEN-042,MikroTik,Comercial,"Routers, switches y firewalls",Letonia,https://mikrotik.com,"Automatización, Partes GPL del firmware",3,5,99
+VEN-043,NAXSI,Proyecto abierto,WAF,Comunidad,https://github.com/wargio/naxsi,Código completo,1,0,0
+VEN-044,Netgate (pfSense),Comercial,"Routers, switches y firewalls",EE. UU.,https://www.netgate.com,"Código completo, Componente abierto",3,1,8
+VEN-045,Nokia,Comercial,"Routers, switches y firewalls",Finlandia,https://www.nokia.com/networks,"SDK o cliente de API, Modelos YANG, Imagen de contenedor",4,2,37
+VEN-046,ntop,Proyecto abierto,IDS/IPS/NDR,Italia,https://www.ntop.org,"Código completo, Componente abierto",2,0,0
+VEN-047,NVIDIA (Cumulus),Proyecto abierto,"Routers, switches y firewalls",EE. UU.,https://www.nvidia.com/networking,Componente abierto,1,0,0
+VEN-048,OISF (Suricata),Proyecto abierto,IDS/IPS/NDR,"Fundación, EE. UU.",https://suricata.io,"Código completo, Componente abierto",4,0,0
+VEN-049,Open Compute Project,Proyecto abierto,"Routers, switches y firewalls","Fundación, EE. UU.",https://www.opencompute.org,"Código completo, Componente abierto",3,0,0
+VEN-050,open-appsec (Check Point),Proyecto abierto,WAF,Israel,https://www.openappsec.io,"Componente abierto, Código parcial",2,0,0
+VEN-051,OpenConfig,Proyecto abierto,"Routers, switches y firewalls",Grupo de operadores,https://www.openconfig.net,"SDK o cliente de API, Modelos YANG",3,0,0
+VEN-052,OpenWISP,Proyecto abierto,"Routers, switches y firewalls",Comunidad,https://openwisp.org,Código completo,1,0,0
+VEN-053,OpenWrt,Proyecto abierto,"Routers, switches y firewalls",Comunidad,https://openwrt.org,"Código completo, Componente abierto",3,1,0
+VEN-054,osquery (Linux Foundation),Proyecto abierto,EDR/XDR,"Fundación, EE. UU.",https://osquery.io,Código completo,1,0,0
+VEN-055,OSSEC (Atomicorp),Proyecto abierto,EDR/XDR,EE. UU.,https://www.ossec.net,Código completo,1,0,0
+VEN-056,OWASP,Proyecto abierto,WAF,"Fundación, EE. UU.",https://owasp.org,"Código completo, Componente abierto, Reglas y detecciones",4,0,0
+VEN-057,Palo Alto Networks,Comercial,"EDR/XDR, Routers, switches y firewalls",EE. UU.,https://www.paloaltonetworks.com,"SDK o cliente de API, Automatización, Reglas y detecciones, Partes GPL del firmware",6,5,56
+VEN-058,Security Onion Solutions,Proyecto abierto,IDS/IPS/NDR,EE. UU.,https://securityonionsolutions.com,Código completo,1,0,0
+VEN-059,SentinelOne,Comercial,EDR/XDR,EE. UU.,https://www.sentinelone.com,"SDK o cliente de API, Despliegue",2,0,0
+VEN-060,SigmaHQ,Proyecto abierto,EDR/XDR,Comunidad,https://sigmahq.io,Reglas y detecciones,1,0,0
+VEN-061,SONiC (Linux Foundation),Proyecto abierto,"Routers, switches y firewalls","Fundación, EE. UU.",https://sonicfoundation.dev,"Código completo, Componente abierto",3,1,0
+VEN-062,SonicWall,Comercial,"Routers, switches y firewalls",EE. UU.,https://www.sonicwall.com,"Partes GPL del firmware, Despliegue",2,2,37
+VEN-063,Sophos,Comercial,"EDR/XDR, Routers, switches y firewalls",Reino Unido,https://www.sophos.com,"SDK o cliente de API, Partes GPL del firmware",6,2,19
+VEN-064,Tempesta Technologies,Proyecto abierto,WAF,EE. UU.,https://tempesta-tech.com,Código completo,1,0,0
+VEN-065,TianoCore (EDK II),Proyecto abierto,"Routers, switches y firewalls",Comunidad,https://www.tianocore.org,Código completo,1,0,0
+VEN-066,TP-Link / Omada,Comercial,"Routers, switches y firewalls",China,https://www.tp-link.com,Partes GPL del firmware,11,1,53
+VEN-067,Trellix,Comercial,EDR/XDR,EE. UU.,https://www.trellix.com,"SDK o cliente de API, Reglas y detecciones",3,0,0
+VEN-068,Trend Micro,Comercial,EDR/XDR,Japón,https://www.trendmicro.com,SDK o cliente de API,1,0,0
+VEN-069,U-Boot,Proyecto abierto,"Routers, switches y firewalls",Comunidad,https://u-boot.org,Código completo,1,0,0
+VEN-070,Ubiquiti,Comercial,"Routers, switches y firewalls",EE. UU.,https://ui.com,Automatización,1,20,95
+VEN-071,Vectra AI,Comercial,IDS/IPS/NDR,EE. UU.,https://www.vectra.ai,SDK o cliente de API,1,0,0
+VEN-072,Velociraptor (Rapid7),Proyecto abierto,EDR/XDR,EE. UU.,https://docs.velociraptor.app,Código completo,1,0,0
+VEN-073,VyOS,Proyecto abierto,"Routers, switches y firewalls",EE. UU.,https://vyos.io,"Código completo, Componente abierto, Automatización",3,1,0
+VEN-074,WatchGuard,Comercial,"Routers, switches y firewalls",EE. UU.,https://www.watchguard.com,Partes GPL del firmware,1,1,10
+VEN-075,Wazuh,Proyecto abierto,EDR/XDR,EE. UU.,https://wazuh.com,"Código completo, Componente abierto",4,0,0
+VEN-076,YangModels,Proyecto abierto,"Routers, switches y firewalls",Comunidad,https://github.com/YangModels/yang,Modelos YANG,1,0,0
+VEN-077,Zeek,Proyecto abierto,IDS/IPS/NDR,Comunidad,https://zeek.org,"Código completo, Componente abierto",3,0,0
